@@ -4,19 +4,33 @@ version = "0.1.0"
 description = "Автономный помощник для планирования времени: Telegram-бот + Google Calendar + LLM-агент"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "dateparser>=1.5.0",
+    "openai>=1.50",
+    "pymorphy3>=2.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/chronos_agent"]
 
 [dependency-groups]
 dev = [
-    "dateparser>=1.5.0",
     "ipykernel>=7.4.0",
     "jupyterlab>=4.6.5",
     "matplotlib>=3.11.2",
     "pandas>=3.1.1",
     "pre-commit>=4.0",
+    "pytest>=8",
     "pyyaml>=6.0.3",
     "ruff>=0.9",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

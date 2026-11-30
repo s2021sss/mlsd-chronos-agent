@@ -1,0 +1,38 @@
+{
+ "n": 100,
+ "outcome_accuracy": 0.6,
+ "outcome_macro_f1": 0.6369971264367816,
+ "type_accuracy": 0.8947368421052632,
+ "type_n": 19,
+ "confusion": {
+  "answer": {
+   "answer": 26,
+   "clarify": 6,
+   "plan": 1,
+   "unsupported": 5
+  },
+  "clarify": {
+   "answer": 0,
+   "clarify": 15,
+   "plan": 0,
+   "unsupported": 3
+  },
+  "plan": {
+   "answer": 1,
+   "clarify": 19,
+   "plan": 19,
+   "unsupported": 5
+  },
+  "unsupported": {
+   "answer": 0,
+   "clarify": 0,
+   "plan": 0,
+   "unsupported": 0
+  }
+ },
+ "gold_distribution": {
+  "plan": 44,
+  "clarify": 18,
+  "answer": 38
+ }
+}

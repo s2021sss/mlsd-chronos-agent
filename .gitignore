@@ -79,3 +79,16 @@ docker-compose.override.yml
 .AppleDouble
 .LSOverride
 Thumbs.db
+
+data/llm_cache/
+
+# Прогоны (в репозитории только пример, итоговые прогоны test лучших конфигураций)
+reports/runs/**
+!reports/runs/**/
+!reports/runs/rules/test_single.json
+!reports/runs/rules/test_single.jsonl
+!reports/runs/single_call/glm-5-3-flash-260828/s5/run0/test_no_calendar.json
+!reports/runs/single_call/glm-5-3-flash-260828/s5/run0/test_no_calendar.jsonl
+!reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.json
+!reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.jsonl
+!reports/runs/massive/deepseek-v4-1-flash-economy-261017/think/summary.json

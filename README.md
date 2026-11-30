@@ -24,7 +24,7 @@ Google Calendar и Google Tasks. Изменения применяются то�
 ## Стек (план)
 
 Python 3.11+, aiogram 3, FastAPI, PostgreSQL, Docker Compose; LLM с tool calling
-(Mistral Small / YandexGPT, локально Qwen для разработки); ASR - Whisper (`faster-whisper`);
+через OpenAI-совместимый API (сравнивались Deepseek, GLM и Seed); ASR - Whisper (`faster-whisper`);
 Google Calendar API и Google Tasks API.
 
 ## Структура
@@ -33,13 +33,18 @@ Google Calendar API и Google Tasks API.
 docs/                         # дизайн-документ
 data/                         # наборы для оценки, источники в data/README.md
 notebooks/                    # EDA
-reports/                      # выводы EDA (eda.md) и графики
-scripts/                      # загрузка и подготовка данных
-src/chronos_agent/            # код сервиса
+reports/                      # выводы EDA (eda.md), сравнение моделей (models.md), прогоны в runs/
+scripts/                      # подготовка данных, оценка (evaluate.py), сравнение (compare.py)
+src/chronos_agent/
+  common/                     # данные, метрики, схема плана, клиент LLM, общие правила промпта
+  rules_baseline/             # итерация 1: бейзлайн на правилах
+  single_call/                # итерация 2: один вызов LLM без календаря
+  agent/                      # итерация 3: агент с инструментами чтения календаря
+tests/                        # тесты, разложены по тем же папкам
 pyproject.toml                # зависимости и настройки ruff
 uv.lock                       # зафиксированные версии зависимостей
 .pre-commit-config.yaml       # pre-commit хуки
-.github/workflows/checks.yml  # CI: pre-commit на каждый push и PR
+.github/workflows/checks.yml  # CI: pre-commit и pytest на каждый push и PR
 ```
 
 ## Разработка
@@ -51,6 +56,7 @@ uv sync                          # окружение и dev-зависимос�
 uv run pre-commit install        # хуки на каждый коммит
 uv run pre-commit run --all-files
 uv run ruff check . && uv run ruff format --check .
+uv run pytest
 ```
 
 Данные для оценки (подробнее в [data/README.md](data/README.md)):
@@ -62,3 +68,16 @@ uv run python scripts/build_datasets.py         # сборка, проверка
 ```
 
 EDA: [notebooks/01_eda.ipynb](notebooks/01_eda.ipynb), выводы в [reports/eda.md](reports/eda.md).
+
+## Бейзлайны и основная модель
+
+Три конфигурации из «Этапа 2» дизайн-документа, результаты и выводы в [reports/models.md](reports/models.md), полные таблицы в [reports/model_tables.md](reports/model_tables.md).
+
+```bash
+uv run python scripts/evaluate.py rules --split test --scope single
+uv run python scripts/evaluate.py single_call --model glm-5-3-flash-260828 --split test --scope no_calendar
+uv run python scripts/evaluate.py agent --model deepseek-v4-1-flash-economy-261017 --thinking --split test
+uv run python scripts/compare.py            # таблицы по сохранённым предсказаниям, без API
+```
+
+Для LLM нужны `LLM_BASE_URL` и `LLM_API_KEY` в `.env`. Ответы кэшируются в `data/llm_cache/`, с `CHRONOS_OFFLINE=1` прогоны идут только из кэша.

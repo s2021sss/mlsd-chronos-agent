@@ -17,3 +17,4 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: uv run --locked pre-commit run --all-files --show-diff-on-failure
+      - run: uv run --locked pytest -q

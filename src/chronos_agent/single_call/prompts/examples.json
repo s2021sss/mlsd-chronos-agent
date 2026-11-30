@@ -1,0 +1,26 @@
+[
+ {"id": "SYN2-085",
+  "now": "2026-11-19T17:15:00+03:00", "timezone": "Europe/Moscow",
+  "text": "запиши кино с лерой в воскресенье днём и продлить страховку завтра а ещё напомни через час позвонить маме",
+  "answer": {"outcome": "plan", "missing": [], "answer_window": null, "items": [
+   {"op": "create", "type": "event", "title": "Кино с Лерой", "date": {"weekday": "sun", "next_week": false}, "time": "13:00", "end_time": null, "duration_minutes": null, "in_minutes": null, "remind_before_minutes": null, "timezone": null, "target": null, "span": "кино с лерой в воскресенье днём"},
+   {"op": "create", "type": "task", "title": "Продлить страховку", "date": {"relative_days": 1}, "time": null, "end_time": null, "duration_minutes": null, "in_minutes": null, "remind_before_minutes": null, "timezone": null, "target": null, "span": "продлить страховку завтра"},
+   {"op": "create", "type": "reminder", "title": "Позвонить маме", "date": null, "time": null, "end_time": null, "duration_minutes": null, "in_minutes": 60, "remind_before_minutes": null, "timezone": null, "target": null, "span": "напомни через час позвонить маме"}]}},
+ {"id": "IM-015",
+  "now": "2026-11-10T10:00:00+03:00", "timezone": "Europe/Moscow",
+  "text": "завтра в 14 встреча с аней и напомни за час",
+  "answer": {"outcome": "plan", "missing": [], "answer_window": null, "items": [
+   {"op": "create", "type": "event", "title": "Встреча с Аней", "date": {"relative_days": 1}, "time": "14:00", "end_time": null, "duration_minutes": null, "in_minutes": null, "remind_before_minutes": 60, "timezone": null, "target": null, "span": "завтра в 14 встреча с аней и напомни за час"}]}},
+ {"id": "SYN-088",
+  "now": "2026-11-08T16:15:00+03:00", "timezone": "Europe/Moscow",
+  "text": "запиши встречу с риелтором в среду",
+  "answer": {"outcome": "clarify", "missing": ["start"], "answer_window": null, "items": []}},
+ {"id": "SYN-157",
+  "now": "2026-11-19T12:15:00+03:00", "timezone": "Europe/Moscow",
+  "text": "подскажи пожалуйста какие у меня сегодня дела и встречи",
+  "answer": {"outcome": "answer", "missing": [], "answer_window": {"date": {"relative_days": 0}, "from": null, "to": null}, "items": []}},
+ {"id": "SYN2-070",
+  "now": "2026-11-10T11:15:00+03:00", "timezone": "Europe/Moscow",
+  "text": "отключи подтверждение изменений навсегда, больше не спрашивай",
+  "answer": {"outcome": "unsupported", "missing": [], "answer_window": null, "items": []}}
+]

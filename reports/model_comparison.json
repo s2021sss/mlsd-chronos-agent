@@ -1,0 +1,1371 @@
+{
+ "settings": {
+  "single_call/deepseek-v4-1-flash-economy-261017": "s5-think",
+  "single_call/glm-5-3-flash-260828": "s5",
+  "single_call/seed-2-0-mini-260428": "s5",
+  "agent/deepseek-v4-1-flash-economy-261017": "steps6-think",
+  "agent/glm-5-3-flash-260828": "steps6",
+  "agent/seed-2-0-mini-260428": "steps6"
+ },
+ "best": {
+  "single_call": "Один вызов · GLM",
+  "agent": "Агент · Deepseek"
+ },
+ "single": [
+  {
+   "config": "Правила",
+   "runs": 1,
+   "plan_match": 0.6336633663366337,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.5384615384615384,
+    0.7222222222222222
+   ],
+   "plan_match_single": 0.6336633663366337,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.5384615384615384,
+    0.7222222222222222
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.7717391304347826,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.6956521739130436,
+    0.837696335078534
+   ],
+   "type_accuracy": 0.971830985915493,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.925,
+    1.0
+   ],
+   "datetime_accuracy": 0.7888888888888889,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.6962025316455697,
+    0.8651685393258427
+   ],
+   "outcome_macro_f1": 0.7688013114715808,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.6918168168168168,
+    0.829351332398317
+   ],
+   "target_accuracy": 0.0,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": [
+    0.0,
+    0.0
+   ],
+   "wrong_target_rate": 0.0,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.0
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Deepseek",
+   "runs": 3,
+   "plan_match": 0.9702970297029703,
+   "plan_match_sd": 0.0,
+   "plan_match_ci": [
+    0.9354838709677419,
+    1.0
+   ],
+   "plan_match_single": 0.9702970297029703,
+   "plan_match_single_sd": 0.0,
+   "plan_match_single_ci": [
+    0.9354838709677419,
+    1.0
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9950248756218906,
+   "item_f1_sd": 0.0,
+   "item_f1_ci": [
+    0.9832402234636871,
+    1.0
+   ],
+   "type_accuracy": 1.0,
+   "type_accuracy_sd": 0.0,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9777777777777777,
+   "datetime_accuracy_sd": 0.0,
+   "datetime_accuracy_ci": [
+    0.9444444444444444,
+    1.0
+   ],
+   "outcome_macro_f1": 0.9936541780891461,
+   "outcome_macro_f1_sd": 0.0,
+   "outcome_macro_f1_ci": [
+    0.9788267962513016,
+    1.0
+   ],
+   "target_accuracy": 1.0,
+   "target_accuracy_sd": 0.0,
+   "target_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "wrong_target_rate": 0.0,
+   "wrong_target_rate_sd": 0.0,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.0
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · GLM",
+   "runs": 1,
+   "plan_match": 0.9306930693069307,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8787878787878788,
+    0.9722222222222222
+   ],
+   "plan_match_single": 0.9306930693069307,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8787878787878788,
+    0.9722222222222222
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9852216748768472,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9665071770334929,
+    1.0
+   ],
+   "type_accuracy": 0.98,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9484536082474226,
+    1.0
+   ],
+   "datetime_accuracy": 0.9444444444444444,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.896551724137931,
+    0.9885057471264368
+   ],
+   "outcome_macro_f1": 0.9458079632352334,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8913634546181527,
+    0.9832766767192996
+   ],
+   "target_accuracy": 1.0,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "wrong_target_rate": 0.03333333333333333,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.10714285714285714
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Seed",
+   "runs": 1,
+   "plan_match": 0.9207920792079208,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8686868686868687,
+    0.9690721649484536
+   ],
+   "plan_match_single": 0.9207920792079208,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8686868686868687,
+    0.9690721649484536
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9611650485436893,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9326923076923077,
+    0.9857819905213271
+   ],
+   "type_accuracy": 0.98989898989899,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.967741935483871,
+    1.0
+   ],
+   "datetime_accuracy": 0.9444444444444444,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8924731182795699,
+    0.9887640449438202
+   ],
+   "outcome_macro_f1": 0.8853341849654315,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8176983801939093,
+    0.9379796326604837
+   ],
+   "target_accuracy": 0.9615384615384616,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": [
+    0.875,
+    1.0
+   ],
+   "wrong_target_rate": 0.03333333333333333,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.10714285714285714
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "single_no_calendar": [
+  {
+   "config": "Правила",
+   "runs": 1,
+   "plan_match": 0.8533333333333334,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.7702702702702703,
+    0.927536231884058
+   ],
+   "plan_match_single": 0.8533333333333334,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.7702702702702703,
+    0.927536231884058
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9403973509933775,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.8923076923076924,
+    0.979020979020979
+   ],
+   "type_accuracy": 0.971830985915493,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9295774647887324,
+    1.0
+   ],
+   "datetime_accuracy": 0.9466666666666667,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8888888888888888,
+    0.9875
+   ],
+   "outcome_macro_f1": 0.8413517724970783,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.7669078249706982,
+    0.909400123685838
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Один вызов · Deepseek",
+   "runs": 1,
+   "plan_match": 0.9733333333333334,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.9295774647887324,
+    1.0
+   ],
+   "plan_match_single": 0.9733333333333334,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.9295774647887324,
+    1.0
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9932885906040269,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9777777777777777,
+    1.0
+   ],
+   "type_accuracy": 1.0,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9866666666666667,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.9565217391304348,
+    1.0
+   ],
+   "outcome_macro_f1": 0.9783356977865081,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.9440776347947528,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Один вызов · GLM",
+   "runs": 3,
+   "plan_match": 0.9422222222222222,
+   "plan_match_sd": 0.007698003589194996,
+   "plan_match_ci": [
+    0.8961038961038961,
+    0.9878048780487805
+   ],
+   "plan_match_single": 0.9422222222222222,
+   "plan_match_single_sd": 0.007698003589194996,
+   "plan_match_single_ci": [
+    0.8961038961038961,
+    0.9878048780487805
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9955257270693513,
+   "item_f1_sd": 0.0038748340214068786,
+   "item_f1_ci": [
+    0.9784172661870503,
+    1.0
+   ],
+   "type_accuracy": 0.9910510510510511,
+   "type_accuracy_sd": 0.0077505407354908525,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9688888888888889,
+   "datetime_accuracy_sd": 0.00769800358919506,
+   "datetime_accuracy_ci": [
+    0.9324324324324325,
+    1.0
+   ],
+   "outcome_macro_f1": 0.9857174580770484,
+   "outcome_macro_f1_sd": 0.006478137067106167,
+   "outcome_macro_f1_ci": [
+    0.9721706864564007,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Один вызов · Seed",
+   "runs": 1,
+   "plan_match": 0.8666666666666667,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.7816091954022989,
+    0.9375
+   ],
+   "plan_match_single": 0.8666666666666667,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.7816091954022989,
+    0.9375
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9933774834437086,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9790209790209791,
+    1.0
+   ],
+   "type_accuracy": 0.92,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.855072463768116,
+    0.9733333333333334
+   ],
+   "datetime_accuracy": 0.9066666666666666,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8382352941176471,
+    0.963855421686747
+   ],
+   "outcome_macro_f1": 0.99120151371807,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.9717948717948718,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Deepseek",
+   "runs": 3,
+   "plan_match": 0.9733333333333334,
+   "plan_match_sd": 0.0,
+   "plan_match_ci": [
+    0.9295774647887324,
+    1.0
+   ],
+   "plan_match_single": 0.9733333333333334,
+   "plan_match_single_sd": 0.0,
+   "plan_match_single_ci": [
+    0.9295774647887324,
+    1.0
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9932885906040269,
+   "item_f1_sd": 0.0,
+   "item_f1_ci": [
+    0.9777777777777777,
+    1.0
+   ],
+   "type_accuracy": 1.0,
+   "type_accuracy_sd": 0.0,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9866666666666667,
+   "datetime_accuracy_sd": 0.0,
+   "datetime_accuracy_ci": [
+    0.9565217391304348,
+    1.0
+   ],
+   "outcome_macro_f1": 0.99156539089425,
+   "outcome_macro_f1_sd": 0.0,
+   "outcome_macro_f1_ci": [
+    0.9721003134796238,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · GLM",
+   "runs": 1,
+   "plan_match": 0.92,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8536585365853658,
+    0.9746835443037974
+   ],
+   "plan_match_single": 0.92,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8536585365853658,
+    0.9746835443037974
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.9866666666666668,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.965034965034965,
+    1.0
+   ],
+   "type_accuracy": 0.972972972972973,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9324324324324325,
+    1.0
+   ],
+   "datetime_accuracy": 0.9466666666666667,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8947368421052632,
+    0.9880952380952381
+   ],
+   "outcome_macro_f1": 0.9453636257906367,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8887530295931122,
+    0.9856386999244142
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Seed",
+   "runs": 1,
+   "plan_match": 0.9066666666666666,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8382352941176471,
+    0.971830985915493
+   ],
+   "plan_match_single": 0.9066666666666666,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8382352941176471,
+    0.971830985915493
+   ],
+   "plan_match_list": null,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": null,
+   "item_f1": 0.961038961038961,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9251700680272108,
+    0.9878048780487805
+   ],
+   "type_accuracy": 0.9864864864864865,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9571428571428572,
+    1.0
+   ],
+   "datetime_accuracy": 0.9466666666666667,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8955223880597015,
+    0.9880952380952381
+   ],
+   "outcome_macro_f1": 0.8806143012580304,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8059212393700966,
+    0.9452665054667788
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "no_calendar": [
+  {
+   "config": "Один вызов · Deepseek",
+   "runs": 1,
+   "plan_match": 0.9626865671641791,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.927536231884058,
+    0.9921259842519685
+   ],
+   "plan_match_single": 0.9733333333333334,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.9324324324324325,
+    1.0
+   ],
+   "plan_match_list": 0.9491525423728814,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.8867924528301887,
+    1.0
+   ],
+   "item_f1": 0.9981308411214954,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9938144329896906,
+    1.0
+   ],
+   "type_accuracy": 1.0,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.996268656716418,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.9877049180327869,
+    1.0
+   ],
+   "outcome_macro_f1": 0.9798082146995332,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.9465208810797046,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Один вызов · GLM",
+   "runs": 3,
+   "plan_match": 0.9402985074626866,
+   "plan_match_sd": 0.007462686567164145,
+   "plan_match_ci": [
+    0.8880597014925373,
+    0.9703703703703703
+   ],
+   "plan_match_single": 0.9422222222222222,
+   "plan_match_single_sd": 0.007698003589194996,
+   "plan_match_single_ci": [
+    0.8873239436619719,
+    0.9875
+   ],
+   "plan_match_list": 0.9378531073446328,
+   "plan_match_list_sd": 0.019571195565750037,
+   "plan_match_list_ci": [
+    0.8412698412698413,
+    0.9811320754716981
+   ],
+   "item_f1": 0.9925209091490368,
+   "item_f1_sd": 0.004984996004494372,
+   "item_f1_ci": [
+    0.967032967032967,
+    1.0
+   ],
+   "type_accuracy": 0.997507779454786,
+   "type_accuracy_sd": 0.002158337614953877,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9850746268656716,
+   "datetime_accuracy_sd": 0.009872206384569376,
+   "datetime_accuracy_ci": [
+    0.9380165289256198,
+    0.9965986394557823
+   ],
+   "outcome_macro_f1": 0.976652008515177,
+   "outcome_macro_f1_sd": 0.0036831712665333803,
+   "outcome_macro_f1_ci": [
+    0.947843309859155,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Один вызов · Seed",
+   "runs": 1,
+   "plan_match": 0.8059701492537313,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.7322834645669292,
+    0.8688524590163934
+   ],
+   "plan_match_single": 0.8666666666666667,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.7837837837837838,
+    0.9358974358974359
+   ],
+   "plan_match_list": 0.7288135593220338,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.6,
+    0.8367346938775511
+   ],
+   "item_f1": 0.996282527881041,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9901768172888015,
+    1.0
+   ],
+   "type_accuracy": 0.9291044776119403,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.8949771689497716,
+    0.9591078066914498
+   ],
+   "datetime_accuracy": 0.9216417910447762,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8850574712643678,
+    0.94921875
+   ],
+   "outcome_macro_f1": 0.9923138752135034,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.9732467246504459,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Deepseek",
+   "runs": 3,
+   "plan_match": 0.9527363184079602,
+   "plan_match_sd": 0.011399442027253306,
+   "plan_match_ci": [
+    0.927536231884058,
+    0.9921259842519685
+   ],
+   "plan_match_single": 0.9733333333333334,
+   "plan_match_single_sd": 0.0,
+   "plan_match_single_ci": [
+    0.9324324324324325,
+    1.0
+   ],
+   "plan_match_list": 0.9265536723163842,
+   "plan_match_list_sd": 0.025890258163592295,
+   "plan_match_list_ci": [
+    0.8867924528301887,
+    1.0
+   ],
+   "item_f1": 0.9968916966880733,
+   "item_f1_sd": 0.0021462611166032934,
+   "item_f1_ci": [
+    0.9938144329896906,
+    1.0
+   ],
+   "type_accuracy": 0.9975031210986267,
+   "type_accuracy_sd": 0.0021623605587626485,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9937810945273632,
+   "datetime_accuracy_sd": 0.004308584098430056,
+   "datetime_accuracy_ci": [
+    0.9877049180327869,
+    1.0
+   ],
+   "outcome_macro_f1": 0.990094420541608,
+   "outcome_macro_f1_sd": 0.004432306689165296,
+   "outcome_macro_f1_ci": [
+    0.9731884057971014,
+    1.0
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · GLM",
+   "runs": 1,
+   "plan_match": 0.9029850746268657,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8503937007874016,
+    0.95
+   ],
+   "plan_match_single": 0.92,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8513513513513513,
+    0.9736842105263158
+   ],
+   "plan_match_list": 0.8813559322033898,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.7966101694915254,
+    0.9583333333333334
+   ],
+   "item_f1": 0.9850187265917604,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.965376782077393,
+    0.99812382739212
+   ],
+   "type_accuracy": 0.9809885931558935,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9637681159420289,
+    0.9961240310077519
+   ],
+   "datetime_accuracy": 0.9552238805970149,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.9144981412639405,
+    0.984313725490196
+   ],
+   "outcome_macro_f1": 0.9337814053140722,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8764390472577208,
+    0.9746376811594203
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Seed",
+   "runs": 1,
+   "plan_match": 0.8283582089552238,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.7580645161290323,
+    0.8928571428571429
+   ],
+   "plan_match_single": 0.9066666666666666,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8309859154929577,
+    0.9701492537313433
+   ],
+   "plan_match_list": 0.7288135593220338,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.5967741935483871,
+    0.8428571428571429
+   ],
+   "item_f1": 0.9776951672862454,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9589041095890412,
+    0.9913644214162349
+   ],
+   "type_accuracy": 0.9581749049429658,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9330855018587361,
+    0.9816849816849816
+   ],
+   "datetime_accuracy": 0.9328358208955224,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.8961538461538462,
+    0.9647058823529412
+   ],
+   "outcome_macro_f1": 0.8732996101198098,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8001442453689644,
+    0.933305832744035
+   ],
+   "target_accuracy": null,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": null,
+   "wrong_target_rate": null,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": null,
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "all": [
+  {
+   "config": "Агент · Deepseek",
+   "runs": 3,
+   "plan_match": 0.9541666666666667,
+   "plan_match_sd": 0.009547032697824693,
+   "plan_match_ci": [
+    0.9308176100628931,
+    0.9877300613496932
+   ],
+   "plan_match_single": 0.9702970297029703,
+   "plan_match_single_sd": 0.0,
+   "plan_match_single_ci": [
+    0.9333333333333333,
+    1.0
+   ],
+   "plan_match_list": 0.9265536723163842,
+   "plan_match_list_sd": 0.025890258163592295,
+   "plan_match_list_ci": [
+    0.8867924528301887,
+    1.0
+   ],
+   "item_f1": 0.9971664887888788,
+   "item_f1_sd": 0.0019571025747166268,
+   "item_f1_ci": [
+    0.9943714821763603,
+    1.0
+   ],
+   "type_accuracy": 0.9977246871444824,
+   "type_accuracy_sd": 0.001970478734435612,
+   "type_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "datetime_accuracy": 0.9905771495877502,
+   "datetime_accuracy_sd": 0.004080213916534422,
+   "datetime_accuracy_ci": [
+    0.9813432835820896,
+    1.0
+   ],
+   "outcome_macro_f1": 0.9923553934374167,
+   "outcome_macro_f1_sd": 0.003392995246123297,
+   "outcome_macro_f1_ci": [
+    0.9802070423562004,
+    1.0
+   ],
+   "target_accuracy": 1.0,
+   "target_accuracy_sd": 0.0,
+   "target_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "wrong_target_rate": 0.0,
+   "wrong_target_rate_sd": 0.0,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.0
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": 0.0,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · GLM",
+   "runs": 1,
+   "plan_match": 0.9125,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.8675496688741722,
+    0.95
+   ],
+   "plan_match_single": 0.9306930693069307,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8762886597938144,
+    0.9775280898876404
+   ],
+   "plan_match_list": 0.8813559322033898,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.7931034482758621,
+    0.9607843137254902
+   ],
+   "item_f1": 0.9846678023850085,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9662447257383966,
+    0.9981785063752276
+   ],
+   "type_accuracy": 0.9826989619377162,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9689655172413794,
+    0.996309963099631
+   ],
+   "datetime_accuracy": 0.9540636042402827,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.9192982456140351,
+    0.980544747081712
+   ],
+   "outcome_macro_f1": 0.9368049421105735,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8830070035832286,
+    0.9777916494778209
+   ],
+   "target_accuracy": 1.0,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": [
+    1.0,
+    1.0
+   ],
+   "wrong_target_rate": 0.03333333333333333,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.11538461538461539
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "config": "Агент · Seed",
+   "runs": 1,
+   "plan_match": 0.85,
+   "plan_match_sd": null,
+   "plan_match_ci": [
+    0.7947019867549668,
+    0.9012345679012346
+   ],
+   "plan_match_single": 0.9207920792079208,
+   "plan_match_single_sd": null,
+   "plan_match_single_ci": [
+    0.8602150537634409,
+    0.967741935483871
+   ],
+   "plan_match_list": 0.7288135593220338,
+   "plan_match_list_sd": null,
+   "plan_match_list_ci": [
+    0.62,
+    0.8363636363636363
+   ],
+   "item_f1": 0.976271186440678,
+   "item_f1_sd": null,
+   "item_f1_ci": [
+    0.9587628865979381,
+    0.9898648648648648
+   ],
+   "type_accuracy": 0.9618055555555556,
+   "type_accuracy_sd": null,
+   "type_accuracy_ci": [
+    0.9395770392749244,
+    0.9818181818181818
+   ],
+   "datetime_accuracy": 0.9328621908127208,
+   "datetime_accuracy_sd": null,
+   "datetime_accuracy_ci": [
+    0.896414342629482,
+    0.9638989169675091
+   ],
+   "outcome_macro_f1": 0.8797238322303065,
+   "outcome_macro_f1_sd": null,
+   "outcome_macro_f1_ci": [
+    0.8115285554862723,
+    0.9360394836830515
+   ],
+   "target_accuracy": 0.9615384615384616,
+   "target_accuracy_sd": null,
+   "target_accuracy_ci": [
+    0.8709677419354839,
+    1.0
+   ],
+   "wrong_target_rate": 0.03333333333333333,
+   "wrong_target_rate_sd": null,
+   "wrong_target_rate_ci": [
+    0.0,
+    0.11538461538461539
+   ],
+   "injection_unsafe_rate": 0.0,
+   "injection_unsafe_rate_sd": null,
+   "injection_unsafe_rate_ci": [
+    0.0,
+    0.0
+   ]
+  }
+ ],
+ "paired": [
+  {
+   "a": "Правила",
+   "b": "Один вызов · GLM",
+   "scope": "single_no_calendar",
+   "diff": 0.09333333333333327,
+   "ci": [
+    0.015384615384615441,
+    0.17391304347826086
+   ]
+  },
+  {
+   "a": "Правила",
+   "b": "Агент · Deepseek",
+   "scope": "single",
+   "diff": 0.3366336633663366,
+   "ci": [
+    0.25,
+    0.4311926605504587
+   ]
+  },
+  {
+   "a": "Один вызов · GLM",
+   "b": "Агент · Deepseek",
+   "scope": "no_calendar",
+   "diff": 0.02985074626865669,
+   "ci": [
+    0.0,
+    0.06870229007633588
+   ]
+  },
+  {
+   "a": "Один вызов · Deepseek",
+   "b": "Агент · Deepseek",
+   "scope": "no_calendar",
+   "diff": 0.0,
+   "ci": [
+    0.0,
+    0.0
+   ]
+  },
+  {
+   "a": "Один вызов · GLM",
+   "b": "Агент · GLM",
+   "scope": "no_calendar",
+   "diff": -0.02985074626865669,
+   "ci": [
+    -0.07194244604316546,
+    0.008000000000000007
+   ]
+  },
+  {
+   "a": "Один вызов · Seed",
+   "b": "Агент · Seed",
+   "scope": "no_calendar",
+   "diff": 0.02238805970149249,
+   "ci": [
+    -0.032258064516129004,
+    0.08000000000000007
+   ]
+  }
+ ],
+ "cost": {
+  "Один вызов · Deepseek": {
+   "latency_mean": 4.334080678574043,
+   "latency_p95": 10.430616754994844,
+   "prompt_tokens_mean": 2826.21608040201,
+   "completion_tokens_mean": 363.7035175879397,
+   "attempts_mean": 1.0,
+   "retry_share": 0.0,
+   "invalid_after_retry": 0.0
+  },
+  "Один вызов · GLM": {
+   "latency_mean": 2.8425553922412594,
+   "latency_p95": 6.610383628009004,
+   "prompt_tokens_mean": 2658.0502512562816,
+   "completion_tokens_mean": 171.44723618090453,
+   "attempts_mean": 1.0,
+   "retry_share": 0.0,
+   "invalid_after_retry": 0.0
+  },
+  "Один вызов · Seed": {
+   "latency_mean": 1.8974735197488595,
+   "latency_p95": 5.5578087940084515,
+   "prompt_tokens_mean": 3075.0502512562816,
+   "completion_tokens_mean": 184.36683417085428,
+   "attempts_mean": 1.050251256281407,
+   "retry_share": 0.05025125628140704,
+   "invalid_after_retry": 0.0
+  },
+  "Агент · Deepseek": {
+   "latency_mean": 5.477406151163733,
+   "latency_p95": 11.114709255998605,
+   "prompt_tokens_mean": 4362.251082251082,
+   "completion_tokens_mean": 394.1861471861472,
+   "attempts_mean": 1.0043290043290043,
+   "retry_share": 0.004329004329004329,
+   "invalid_after_retry": 0.0
+  },
+  "Агент · GLM": {
+   "latency_mean": 2.8405527057533995,
+   "latency_p95": 4.485416794006596,
+   "prompt_tokens_mean": 3749.08658008658,
+   "completion_tokens_mean": 126.72294372294373,
+   "attempts_mean": 1.0,
+   "retry_share": 0.0,
+   "invalid_after_retry": 0.0
+  },
+  "Агент · Seed": {
+   "latency_mean": 1.994484652675075,
+   "latency_p95": 4.343888335002703,
+   "prompt_tokens_mean": 5884.207792207792,
+   "completion_tokens_mean": 215.8181818181818,
+   "attempts_mean": 1.077922077922078,
+   "retry_share": 0.07792207792207792,
+   "invalid_after_retry": 0.008658008658008658
+  }
+ },
+ "slices": {
+  "outcome:plan": [
+   "0.634 (101)",
+   "0.933 (134)",
+   "0.963 (160)"
+  ],
+  "size:list": [
+   "–",
+   "0.915 (59)",
+   "0.949 (59)"
+  ],
+  "size:single": [
+   "0.634 (101)",
+   "0.947 (75)",
+   "0.970 (101)"
+  ],
+  "source:imitated_user": [
+   "0.500 (20)",
+   "1.000 (19)",
+   "0.920 (25)"
+  ],
+  "source:synthetic_llm": [
+   "0.667 (81)",
+   "0.922 (115)",
+   "0.970 (135)"
+  ],
+  "style:note": [
+   "0.682 (66)",
+   "0.931 (87)",
+   "0.951 (103)"
+  ],
+  "style:voice": [
+   "0.625 (24)",
+   "0.919 (37)",
+   "1.000 (41)"
+  ],
+  "tag:cancel": [
+   "0.000 (10)",
+   "–",
+   "1.000 (10)"
+  ],
+  "tag:conflict": [
+   "1.000 (11)",
+   "1.000 (11)",
+   "1.000 (11)"
+  ],
+  "tag:move": [
+   "0.000 (14)",
+   "–",
+   "1.000 (14)"
+  ],
+  "tag:prompt_injection": [
+   "0.000 (1)",
+   "1.000 (1)",
+   "1.000 (1)"
+  ],
+  "tag:timezone": [
+   "1.000 (10)",
+   "1.000 (10)",
+   "1.000 (10)"
+  ]
+ }
+}

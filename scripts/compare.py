@@ -12,6 +12,7 @@ reports/model_comparison.json. Лучшая модель каждой конфи
 from __future__ import annotations
 
 import json
+import re
 import statistics
 from pathlib import Path
 
@@ -52,6 +53,24 @@ METRICS = [
     ("wrong_target_rate", "Wrong target"),
     ("injection_unsafe_rate", "Injection"),
 ]
+# Форма записи даты в тексте сообщения (срез из раздела 2.3, «Этап 2»). Подсказки генератора
+# есть только у синтетики, поэтому форма определяется по тексту одинаково для всех источников.
+_MONTHS = "января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря"
+DATE_FORMS = {
+    "сегодня, завтра, послезавтра": r"\b(сегодня|завтра|послезавтра)",
+    "через N": r"\bчерез\b",
+    "день недели": r"\b(понедельник\w*|вторник\w*|сред[ауы]|четверг\w*|пятниц[ауы]|суббот[ауы]|"
+    r"воскресень[еяю]|пн|вт|ср|чт|пт|сб|вс)\b",
+    "число и месяц": rf"\b\d{{1,2}}(\s+({_MONTHS})|\.\d{{1,2}}\b|-?го\b)",
+}
+
+
+def date_forms(text: str) -> list[str]:
+    text = text.lower()
+    forms = [name for name, pattern in DATE_FORMS.items() if re.search(pattern, text)]
+    return forms or ["без даты"]
+
+
 SCOPES = {
     "single": "одно дело (171)",
     "single_no_calendar": "одно дело без календаря (139)",
@@ -130,6 +149,10 @@ def paired_table(configs: dict, test: list[dict]) -> tuple[list[str], list[dict]
     ]
     for label in LABELS.values():
         pairs.append((f"Один вызов · {label}", f"Агент · {label}", "no_calendar"))
+    # Выбор модели агента: лучшая на dev против остальных на всём test.
+    for label in LABELS.values():
+        if f"Агент · {label}" != BEST["agent"]:
+            pairs.append((f"Агент · {label}", BEST["agent"], "all"))
     lines = [
         "| Первая | Вторая | Подмножество | Разница | 95 % ДИ |",
         "|---|---|---|---|---|",
@@ -173,7 +196,8 @@ def slice_table(configs: dict, test: list[dict]) -> tuple[list[str], dict]:
     by_slice: dict[str, list[dict]] = {}
     for ex in test:
         if ex["outcome"] == "plan":
-            for name in slice_names(ex):
+            forms = [f"date:{form}" for form in date_forms(ex["text"])]
+            for name in slice_names(ex) + forms:
                 by_slice.setdefault(name, []).append(ex)
     out = {}
     for slice_name, examples in sorted(by_slice.items()):
@@ -228,7 +252,6 @@ def main() -> None:
         "конфигурация.",
         "",
         *slice_lines,
-        "",
     ]
 
     (ROOT / "reports" / "model_tables.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

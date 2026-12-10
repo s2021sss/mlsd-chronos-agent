@@ -1,0 +1,15 @@
+.git
+.venv
+.env
+.env.*
+client_secret*.json
+secrets
+data
+notebooks
+trash
+reports
+!reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.jsonl
+tests
+**/__pycache__
+.pytest_cache
+.ruff_cache

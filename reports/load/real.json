@@ -1,0 +1,14 @@
+{
+ "Deepseek, прогон 2": [
+  {
+   "users": 8,
+   "messages": 161,
+   "errors": 0,
+   "messages_per_second": 1.07,
+   "message_p50": 4.82,
+   "message_p95": 10.03,
+   "message_p99": 12.89,
+   "confirm_p95": 0.004
+  }
+ ]
+}

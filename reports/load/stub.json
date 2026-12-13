@@ -1,0 +1,126 @@
+{
+ "заглушка, 40 потоков": [
+  {
+   "users": 1,
+   "messages": 8,
+   "errors": 0,
+   "messages_per_second": 0.13,
+   "message_p50": 5.31,
+   "message_p95": 9.4,
+   "message_p99": 10.07,
+   "confirm_p95": 0.007
+  },
+  {
+   "users": 5,
+   "messages": 44,
+   "errors": 0,
+   "messages_per_second": 0.73,
+   "message_p50": 4.31,
+   "message_p95": 10.11,
+   "message_p99": 12.47,
+   "confirm_p95": 0.005
+  },
+  {
+   "users": 10,
+   "messages": 79,
+   "errors": 0,
+   "messages_per_second": 1.32,
+   "message_p50": 4.94,
+   "message_p95": 10.35,
+   "message_p99": 13.96,
+   "confirm_p95": 0.006
+  },
+  {
+   "users": 25,
+   "messages": 198,
+   "errors": 0,
+   "messages_per_second": 3.3,
+   "message_p50": 4.78,
+   "message_p95": 13.38,
+   "message_p99": 20.91,
+   "confirm_p95": 0.006
+  },
+  {
+   "users": 50,
+   "messages": 414,
+   "errors": 0,
+   "messages_per_second": 6.9,
+   "message_p50": 4.84,
+   "message_p95": 11.5,
+   "message_p99": 17.02,
+   "confirm_p95": 0.376
+  },
+  {
+   "users": 100,
+   "messages": 411,
+   "errors": 0,
+   "messages_per_second": 6.85,
+   "message_p50": 8.7,
+   "message_p95": 16.97,
+   "message_p99": 18.59,
+   "confirm_p95": 6.939
+  }
+ ],
+ "заглушка, 200 потоков": [
+  {
+   "users": 1,
+   "messages": 8,
+   "errors": 0,
+   "messages_per_second": 0.13,
+   "message_p50": 5.32,
+   "message_p95": 9.4,
+   "message_p99": 10.07,
+   "confirm_p95": 0.005
+  },
+  {
+   "users": 5,
+   "messages": 44,
+   "errors": 0,
+   "messages_per_second": 0.73,
+   "message_p50": 4.31,
+   "message_p95": 10.1,
+   "message_p99": 12.47,
+   "confirm_p95": 0.005
+  },
+  {
+   "users": 10,
+   "messages": 79,
+   "errors": 0,
+   "messages_per_second": 1.32,
+   "message_p50": 4.95,
+   "message_p95": 10.35,
+   "message_p99": 13.97,
+   "confirm_p95": 0.006
+  },
+  {
+   "users": 25,
+   "messages": 201,
+   "errors": 0,
+   "messages_per_second": 3.35,
+   "message_p50": 4.73,
+   "message_p95": 13.38,
+   "message_p99": 20.41,
+   "confirm_p95": 0.005
+  },
+  {
+   "users": 50,
+   "messages": 420,
+   "errors": 0,
+   "messages_per_second": 7.0,
+   "message_p50": 4.55,
+   "message_p95": 10.77,
+   "message_p99": 15.52,
+   "confirm_p95": 0.005
+  },
+  {
+   "users": 100,
+   "messages": 766,
+   "errors": 0,
+   "messages_per_second": 12.77,
+   "message_p50": 4.63,
+   "message_p95": 10.17,
+   "message_p99": 14.05,
+   "confirm_p95": 0.006
+  }
+ ]
+}

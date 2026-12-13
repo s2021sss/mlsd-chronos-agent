@@ -111,3 +111,9 @@ CHRONOS_API_TOKEN=dev CHRONOS_CALENDAR=memory uv run uvicorn chronos_agent.servi
 curl -s localhost:8000/v1/messages -H 'X-Api-Token: dev' -H 'Content-Type: application/json' \
     -d '{"user_id": 1, "text": "завтра в 15 созвон с Петей"}'
 ```
+
+Так календарь хранится в памяти, а агент вызывает модель, поэтому нужен `LLM_API_KEY` в `.env`. Если ключа модели нет, вместо первой команды можно запустить сервис с заглушкой: она не вызывает модель, превращает текст сообщения в одну задачу на завтра и отвечает с задержкой настоящего агента, около 5 секунд, но вся остальная цепочка (ручки, снимок календаря, план, подтверждение) работает тем же кодом.
+
+```bash
+CHRONOS_API_TOKEN=dev CHRONOS_CALENDAR=memory CHRONOS_LLM=stub uv run uvicorn chronos_agent.service.api:app
+```

@@ -32,7 +32,7 @@ import httpx
 import openai
 
 from chronos_agent.agent.loop import AgentDeadlineExceeded
-from chronos_agent.service import slots, texts
+from chronos_agent.service import privacy, slots, texts
 from chronos_agent.service.calendar_backend import (
     CalendarApiError,
     CalendarBackend,
@@ -189,6 +189,7 @@ class ChronosService:
         except CalendarApiError:
             return BotReply("error", CALENDAR_ERROR_TEXT)
 
+        text = privacy.mask_contacts(text)
         context, previous_plan_id = self.storage.pop_pending_context(user_id)
         self.storage.close_pending_plans(user_id)
         full_text = f"{context}\n{text}" if context else text
@@ -213,7 +214,8 @@ class ChronosService:
         latency = time.perf_counter() - started
         trace = prediction.pop("trace", {})
         outcome = prediction["outcome"]
-        if outcome == "clarify":
+        asks_series = texts.SERIES_CHANGE in prediction["missing"]
+        if outcome == "clarify" and not asks_series:
             self.storage.set_pending_context(user_id, text if context else full_text)
             if previous_plan_id:
                 self.storage.set_pending_edit(user_id, previous_plan_id)

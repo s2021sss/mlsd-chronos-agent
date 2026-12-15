@@ -1,5 +1,6 @@
-"""Поведение, которое закрывает замечания независимой проверки дизайн-документа: неразобранные
-части сообщения, чужие встречи, срок и лимит токенов агента, связь исправления с планом."""
+"""Поведение, которое закрывает замечания независимых проверок дизайн-документа: неразобранные
+части сообщения, чужие встречи, срок и лимит токенов агента, связь исправления с планом,
+маскирование контактов."""
 
 from __future__ import annotations
 
@@ -9,8 +10,10 @@ import pytest
 from service_helpers import NOW, TIMEZONE, meeting_submit, scripted_agent
 
 from chronos_agent.agent.loop import AgentDeadlineExceeded
+from chronos_agent.common.plan_schema import to_prediction
 from chronos_agent.service.api import hashed_user
 from chronos_agent.service.core import ChronosService, MemoryCalendars
+from chronos_agent.service.privacy import mask_contacts
 from chronos_agent.service.storage import Storage
 
 USER = 7
@@ -157,3 +160,64 @@ def test_default_meeting_reminder_is_shown_and_sent(storage: Storage) -> None:
     assert "напомню за 15 мин (по умолчанию)" in reply.text
     due = storage.claim_due_reminders(datetime.fromisoformat("2026-11-11T14:45:00+03:00"))
     assert [reminder["text"] for reminder in due] == ["Скоро встреча: Созвон с Петей"]
+
+
+@pytest.mark.parametrize(
+    ("raw", "masked"),
+    [
+        ("позвонить Пете +7 (912) 345-67-89", "позвонить Пете [телефон]"),
+        ("номер 8 912 345 67 89 завтра", "номер [телефон] завтра"),
+        ("написать petya.ivanov@mail.ru в 15:00", "написать [почта] в 15:00"),
+        ("созвон 12.11 в 15:00 на 90 минут", "созвон 12.11 в 15:00 на 90 минут"),
+    ],
+)
+def test_contacts_are_masked_but_dates_and_times_stay(raw: str, masked: str) -> None:
+    assert mask_contacts(raw) == masked
+
+
+def test_agent_and_log_see_masked_message(storage: Storage) -> None:
+    submit = meeting_submit("завтра в 15 созвон с Петей", 1, "15:00", None)
+    chronos = service(storage, [submit])
+
+    reply = chronos.handle_message(USER, "завтра в 15 созвон с Петей, его номер +79123456789")
+
+    assert "+7912" not in chronos.agent.llm.requests[0][-1]["content"]
+    assert storage.plan(reply.plan_id).text.endswith("его номер [телефон]")
+
+
+def test_move_without_known_end_marks_default_duration() -> None:
+    raw = {
+        "outcome": "plan",
+        "items": [
+            {
+                "op": "update",
+                "type": "event",
+                "title": "Планёрка",
+                "target": "boss",
+                "date": {"relative_days": 3},
+                "time": "11:00",
+                "span": "перенеси планёрку",
+            }
+        ],
+    }
+    meeting = {**FOREIGN_MEETING, "end": None}
+    example = {
+        "id": "x",
+        "text": "перенеси планёрку на пятницу в 11",
+        "now": NOW.isoformat(),
+        "timezone": TIMEZONE,
+        "calendar": [meeting],
+    }
+
+    item = to_prediction(raw, example)["items"][0]
+
+    assert item["default_duration"] is True
+
+
+def test_series_change_is_declined_without_keeping_context(storage: Storage) -> None:
+    chronos = service(storage, [{"outcome": "clarify", "missing": ["series_confirmation"]}])
+
+    reply = chronos.handle_message(USER, "перенеси все планерки на 11")
+
+    assert reply.text.startswith("Менять всю серию повторяющихся встреч я пока не умею.")
+    assert storage.pop_pending_context(USER) == (None, None)

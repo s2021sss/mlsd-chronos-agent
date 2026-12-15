@@ -34,11 +34,15 @@ def test_plan_confirm_writes_calendar_once(storage: Storage) -> None:
     reply = chronos.handle_message(USER, TEXT)
 
     assert reply.kind == "plan"
-    assert "Встреча «Созвон с Петей», ср 11.11 15:00–16:00, напомню за 15 мин" in reply.text
+    assert (
+        "Встреча «Созвон с Петей», ср 11.11 15:00–16:00 (длительность по умолчанию), "
+        "напомню за 15 мин" in reply.text
+    )
     assert chronos.calendars.for_user(USER).entries == []
     assert chronos.confirm(USER, reply.plan_id).text == (
         "Готово, внёс в календарь:\n"
-        "1. Встреча «Созвон с Петей», ср 11.11 15:00–16:00, напомню за 15 мин"
+        "1. Встреча «Созвон с Петей», ср 11.11 15:00–16:00 (длительность по умолчанию), "
+        "напомню за 15 мин"
     )
     assert chronos.confirm(USER, reply.plan_id).text == "Этот план уже обработан."
     assert len(chronos.calendars.for_user(USER).entries) == 1
@@ -286,7 +290,8 @@ def test_conflict_offers_free_slots_and_move_executes(storage: Storage) -> None:
 
     assert moved.text == (
         "Готово, внёс в календарь:\n"
-        "1. Встреча «Созвон с Петей», ср 11.11 16:00–17:00, напомню за 15 мин"
+        "1. Встреча «Созвон с Петей», ср 11.11 16:00–17:00 (длительность по умолчанию), "
+        "напомню за 15 мин"
     )
     entries = chronos.calendars.for_user(USER).entries
     assert [entry["start"] for entry in entries] == [

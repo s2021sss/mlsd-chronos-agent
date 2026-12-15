@@ -174,6 +174,8 @@ def to_item(raw: dict, example: dict, now: datetime, calendar: dict[str, dict]) 
             end = start + timedelta(
                 minutes=int(raw.get("duration_minutes") or DEFAULT_EVENT_MINUTES)
             )
+            if not raw.get("duration_minutes"):
+                item["default_duration"] = True
         item["end"] = end.isoformat()
         if raw.get("remind_before_minutes"):
             item["remind"] = (
@@ -213,6 +215,8 @@ def _moved(raw: dict, item: dict, entry: dict, example: dict, now: datetime) -> 
                 (old_end - old_start).total_seconds() / 60 if old_end else DEFAULT_EVENT_MINUTES
             )
             item["end"] = (start + timedelta(minutes=int(minutes))).isoformat()
+            if not raw.get("duration_minutes") and not old_end:
+                item["default_duration"] = True
     return item
 
 

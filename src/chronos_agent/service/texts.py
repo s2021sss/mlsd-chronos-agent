@@ -17,12 +17,17 @@ from chronos_agent.service.executor import DEFAULT_MEETING_REMINDER_MINUTES, TAS
 WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 TYPE_NAMES = {"event": "Встреча", "task": "Задача", "reminder": "Напоминание"}
 OP_NAMES = {"update": "Перенести", "delete": "Удалить", "complete": "Отметить выполненной"}
+SERIES_CHANGE = "series_confirmation"
 MISSING_QUESTIONS = {
     "start": "На какое время или день это поставить?",
     "date": "На какой день это поставить?",
     "title": "Что именно запланировать?",
     "target": "Какую запись изменить? Напишите название или дату.",
-    "series_confirmation": "Изменить всю серию повторяющихся встреч или только одну?",
+    # Изменение всей серии не входит в первую итерацию (раздел 1.3 дизайн-документа).
+    SERIES_CHANGE: (
+        "Менять всю серию повторяющихся встреч я пока не умею. Могу перенести или отменить одну "
+        "встречу из серии: напишите, какую именно."
+    ),
 }
 GENERIC_QUESTION = "Не хватает деталей. Уточните, пожалуйста, что и когда запланировать."
 UNSUPPORTED_TEXT = (
@@ -47,6 +52,8 @@ def describe_item(item: dict, zone: ZoneInfo) -> str:
         when = f"{_day_label(start.date())} {start:%H:%M}"
         if item.get("end"):
             when += f"–{slots.moment(item['end'], zone):%H:%M}"
+        if item.get("default_duration"):
+            when += " (длительность по умолчанию)"
     text = f"{kind} {title}, {when}"
     if item.get("remind"):
         lead = slots.moment(item["start"], zone) - slots.moment(item["remind"], zone)

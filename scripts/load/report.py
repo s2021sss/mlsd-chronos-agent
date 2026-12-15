@@ -7,7 +7,7 @@
 
 Запрос относится к ступени по моменту начала. Пропускная способность считается по
 завершённым сообщениям `/v1/messages` за длительность ступени. Пишет `<out>.json`, а если
-ступеней больше одной, ещё `<out>_latency.png` и `<out>_throughput.png`.
+ступеней больше одной, ещё графики `<out>_latency` и `<out>_throughput` в PNG и SVG.
 """
 
 from __future__ import annotations
@@ -23,6 +23,9 @@ import matplotlib.pyplot as plt
 
 MESSAGE = "/v1/messages"
 CONFIRM = "/v1/plans/[id]/confirm"
+FIGURE_FORMATS = ("png", "svg")
+SVG_METADATA = {"Date": None}
+SVG_HASH_SALT = "chronos-load-report"
 
 
 def percentile(values: list[float], share: float) -> float:
@@ -80,6 +83,15 @@ def markdown_table(name: str, rows: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def save_figure(figure: plt.Figure, path_without_suffix: Path) -> None:
+    """Сохраняет график во всех форматах из `FIGURE_FORMATS` рядом с `path_without_suffix`."""
+    for figure_format in FIGURE_FORMATS:
+        path = path_without_suffix.with_name(f"{path_without_suffix.name}.{figure_format}")
+        metadata = SVG_METADATA if figure_format == "svg" else None
+        with plt.rc_context({"svg.hashsalt": SVG_HASH_SALT}):
+            figure.savefig(path, dpi=120, metadata=metadata)
+
+
 def plot(runs: dict[str, list[dict]], out: Path, latency_limit: float | None) -> None:
     figure, axis = plt.subplots(figsize=(7, 4))
     for name, rows in runs.items():
@@ -104,7 +116,7 @@ def plot(runs: dict[str, list[dict]], out: Path, latency_limit: float | None) ->
     axis.legend(fontsize=8)
     axis.grid(alpha=0.3)
     figure.tight_layout()
-    figure.savefig(out.with_name(f"{out.name}_latency.png"), dpi=120)
+    save_figure(figure, out.with_name(f"{out.name}_latency"))
 
     figure, axis = plt.subplots(figsize=(7, 4))
     for name, rows in runs.items():
@@ -120,7 +132,7 @@ def plot(runs: dict[str, list[dict]], out: Path, latency_limit: float | None) ->
     axis.legend(fontsize=8)
     axis.grid(alpha=0.3)
     figure.tight_layout()
-    figure.savefig(out.with_name(f"{out.name}_throughput.png"), dpi=120)
+    save_figure(figure, out.with_name(f"{out.name}_throughput"))
 
 
 def main() -> None:

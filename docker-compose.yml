@@ -1,0 +1,47 @@
+# Запуск: docker compose up --build
+# Секреты лежат в корне репозитория:
+#   .env                 LLM_BASE_URL, LLM_API_KEY, TELEGRAM_BOT_TOKEN, CHRONOS_API_TOKEN, CHRONOS_TOKEN_KEY
+#   client_secret.json   OAuth-клиент Google типа Web application
+
+x-common: &common
+  build: .
+  env_file:
+    - .env
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *common
+    environment:
+      CHRONOS_DATABASE: /data/chronos.sqlite3
+      GOOGLE_CLIENT_SECRET_FILE: /run/secrets/google_client_secret
+      CHRONOS_CALENDAR: ${CHRONOS_CALENDAR:-google}
+      CHRONOS_LLM: ${CHRONOS_LLM:-api}
+      CHRONOS_WORKER_THREADS: ${CHRONOS_WORKER_THREADS:-40}
+    secrets:
+      - google_client_secret
+    volumes:
+      - chronos-data:/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  bot:
+    <<: *common
+    command: ["python", "-m", "chronos_agent.service.bot"]
+    environment:
+      CHRONOS_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+
+secrets:
+  google_client_secret:
+    file: ./client_secret.json
+
+volumes:
+  chronos-data:

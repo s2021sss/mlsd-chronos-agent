@@ -92,3 +92,6 @@ reports/runs/**
 !reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.json
 !reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.jsonl
 !reports/runs/massive/deepseek-v4-1-flash-economy-261017/think/summary.json
+
+# CSV locust дублируют журналы запросов reports/load/*_requests.jsonl
+reports/load/*.csv

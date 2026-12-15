@@ -5,6 +5,9 @@
 в CI идут по кэшу без обращения к API (раздел 2.3, «Этап 2»). При `CHRONOS_OFFLINE=1` промах
 кэша считается ошибкой.
 
+Сервис инференса создаёт клиент без кэша (`cache_dir=None`): в сообщениях пользователей личные
+данные, и на диск они попадать не должны.
+
 Адрес и ключ берутся из `LLM_BASE_URL` и `LLM_API_KEY` (файл `.env`). Если задан
 `CHRONOS_USAGE_LOG`, каждый реальный вызов дописывает в этот JSONL расход токенов.
 """
@@ -49,10 +52,19 @@ class Reply:
 
 
 class LLM:
-    def __init__(self, model: str, cache_dir: Path = CACHE, purpose: str = "") -> None:
+    def __init__(
+        self,
+        model: str,
+        cache_dir: Path | None = CACHE,
+        purpose: str = "",
+        timeout_seconds: float = 180,
+        max_retries: int = 4,
+    ) -> None:
         self.model = model
-        self.cache_dir = cache_dir / model
+        self.cache_dir = cache_dir / model if cache_dir is not None else None
         self.purpose = purpose
+        self.timeout_seconds = timeout_seconds
+        self.max_retries = max_retries
         self.offline = os.environ.get("CHRONOS_OFFLINE") == "1"
         self._client = None
 
@@ -64,8 +76,8 @@ class LLM:
             self._client = OpenAI(
                 base_url=os.environ["LLM_BASE_URL"],
                 api_key=os.environ["LLM_API_KEY"],
-                timeout=180,
-                max_retries=4,
+                timeout=self.timeout_seconds,
+                max_retries=self.max_retries,
             )
         return self._client
 
@@ -80,11 +92,11 @@ class LLM:
         key = hashlib.sha256(
             json.dumps({**request, "run": run}, ensure_ascii=False, sort_keys=True).encode()
         ).hexdigest()[:24]
-        path = self.cache_dir / f"{key}.json"
-        if path.exists():
+        path = self.cache_dir / f"{key}.json" if self.cache_dir is not None else None
+        if path is not None and path.exists():
             record = json.loads(path.read_text(encoding="utf-8"))
             return Reply(record["message"], record["usage"], record["latency"], True, record)
-        if self.offline:
+        if self.offline and path is not None:
             raise CacheMiss(f"{self.model}: нет ответа в кэше ({key})")
 
         body = {k: v for k, v in request.items() if v is not None}
@@ -106,8 +118,9 @@ class LLM:
             "latency": latency,
             "created": datetime.now(UTC).isoformat(timespec="seconds"),
         }
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(record, ensure_ascii=False, indent=1), encoding="utf-8")
         self._log_usage(usage, latency)
         return Reply(record["message"], usage, latency, False, record)
 

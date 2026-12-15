@@ -14,6 +14,7 @@ COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --locked --no-dev --no-install-project
 
 COPY src ./src
+COPY scripts/pilot_summary.py ./scripts/pilot_summary.py
 COPY reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.jsonl \
      ./reports/runs/agent/deepseek-v4-1-flash-economy-261017/steps6-think/run0/test_all.jsonl
 RUN uv sync --locked --no-dev

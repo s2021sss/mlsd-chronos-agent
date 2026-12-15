@@ -117,3 +117,9 @@ curl -s localhost:8000/v1/messages -H 'X-Api-Token: dev' -H 'Content-Type: appli
 ```bash
 CHRONOS_API_TOKEN=dev CHRONOS_CALENDAR=memory CHRONOS_LLM=stub uv run uvicorn chronos_agent.service.api:app
 ```
+
+**Метрики пилота.** Онлайн-метрики раздела 2.1 дизайн-документа считаются по таблице `plans`: число сообщений по исходам, acceptance, edit и cancel rate по элементам плана, задержка p95 и расход токенов за последние дни.
+
+```bash
+docker compose exec api python scripts/pilot_summary.py --database /data/chronos.sqlite3 --days 1
+```

@@ -233,16 +233,26 @@ def to_prediction(data: dict, example: dict) -> dict:
     if not raw_items:
         raise PlanError("исход plan, но список items пуст")
     calendar = {str(entry["id"]): entry for entry in example.get("calendar") or []}
-    errors = []
+    errors, failed_fragments = [], []
     for raw in raw_items:
         try:
             pred["items"].append(to_item(raw, example, now, calendar))
         except PlanError as exc:
             errors.append(str(exc))
+            failed_fragments.append(_fragment(raw))
         except (TypeError, ValueError, AttributeError) as exc:
             errors.append(f"ошибка в элементе {raw.get('title')!r}: {exc}")
+            failed_fragments.append(_fragment(raw))
     if errors:
         exc = PlanError("; ".join(errors))
         exc.partial = pred  # type: ignore[attr-defined]
+        exc.failed_fragments = failed_fragments  # type: ignore[attr-defined]
         raise exc
     return pred
+
+
+def _fragment(raw: object) -> str:
+    """Чем элемент, не прошедший проверку, был в сообщении: `span`, иначе название."""
+    if not isinstance(raw, dict):
+        return ""
+    return str(raw.get("span") or raw.get("title") or "").strip()

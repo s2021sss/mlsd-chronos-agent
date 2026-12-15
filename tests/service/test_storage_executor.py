@@ -27,6 +27,7 @@ def plan_record(items: list[dict], snapshot: list[dict]) -> PlanRecord:
         outcome="plan",
         status="pending",
         approved_items=None,
+        previous_plan_id=None,
     )
 
 
@@ -77,8 +78,8 @@ def test_meeting_with_reminder_is_created_once(storage: Storage) -> None:
     calendar = InMemoryCalendar(TIMEZONE)
     plan = plan_record([MEETING], [])
 
-    first = execute_plan(plan, calendar, storage)
-    second = execute_plan(plan, calendar, storage)
+    first = execute_plan(plan, calendar, storage, NOW)
+    second = execute_plan(plan, calendar, storage, NOW)
 
     assert [result.status for result in first + second] == [DONE, DONE]
     assert len(calendar.entries) == 1
@@ -88,7 +89,7 @@ def test_meeting_with_reminder_is_created_once(storage: Storage) -> None:
 
 def test_move_shifts_meeting_reminder_and_delete_drops_it(storage: Storage) -> None:
     calendar = InMemoryCalendar(TIMEZONE)
-    execute_plan(plan_record([MEETING], []), calendar, storage)
+    execute_plan(plan_record([MEETING], []), calendar, storage, NOW)
     snapshot = calendar.snapshot(NOW)
     event_id = snapshot[0]["id"]
     move = {
@@ -101,7 +102,7 @@ def test_move_shifts_meeting_reminder_and_delete_drops_it(storage: Storage) -> N
     }
     moved = PlanRecord(**{**plan_record([move], snapshot).__dict__, "plan_id": "p2"})
 
-    execute_plan(moved, calendar, storage)
+    execute_plan(moved, calendar, storage, NOW)
 
     assert calendar.entries[0]["start"] == "2026-11-11T17:00:00+03:00"
     early = datetime.fromisoformat("2026-11-11T14:45:00+03:00")
@@ -109,17 +110,17 @@ def test_move_shifts_meeting_reminder_and_delete_drops_it(storage: Storage) -> N
     late = storage.claim_due_reminders(datetime.fromisoformat("2026-11-11T16:45:00+03:00"))
     assert len(late) == 1
 
-    execute_plan(plan_record([MEETING], []), calendar, storage)  # уже выполнен, не дублирует
+    execute_plan(plan_record([MEETING], []), calendar, storage, NOW)  # уже выполнен, не дублирует
     delete = {"op": "delete", "type": "event", "title": "Созвон", "target": event_id}
     deleted = PlanRecord(**{**plan_record([delete], snapshot).__dict__, "plan_id": "p3"})
-    execute_plan(deleted, calendar, storage)
+    execute_plan(deleted, calendar, storage, NOW)
     assert calendar.entries == []
 
 
 def test_task_operations(storage: Storage) -> None:
     calendar = InMemoryCalendar(TIMEZONE)
     create = {"op": "create", "type": "task", "title": "Отчёт", "start": "2026-11-13"}
-    execute_plan(plan_record([create], []), calendar, storage)
+    execute_plan(plan_record([create], []), calendar, storage, NOW)
     task_id = calendar.entries[0]["id"]
     snapshot = calendar.snapshot(NOW)
     move = {
@@ -134,6 +135,7 @@ def test_task_operations(storage: Storage) -> None:
         PlanRecord(**{**plan_record([move, done], snapshot).__dict__, "plan_id": "p2"}),
         calendar,
         storage,
+        NOW,
     )
 
     assert calendar.entries[0]["start"] == "2026-11-14"
@@ -156,9 +158,9 @@ def test_failed_item_is_retried_without_repeating_done_items(storage: Storage) -
     task = {"op": "create", "type": "task", "title": "Отчёт", "start": "2026-11-13"}
     plan = plan_record([MEETING, task], [])
 
-    first = execute_plan(plan, calendar, storage)
+    first = execute_plan(plan, calendar, storage, NOW)
     calendar.fail = False
-    second = execute_plan(plan, calendar, storage)
+    second = execute_plan(plan, calendar, storage, NOW)
 
     assert [result.status for result in first] == [DONE, FAILED]
     assert [result.status for result in second] == [DONE, DONE]
@@ -180,3 +182,52 @@ def test_parallel_reads_and_writes_do_not_mix_rows(storage: Storage) -> None:
 
     with ThreadPoolExecutor(threads_count) as pool:
         list(pool.map(worker, range(threads_count)))
+
+
+def test_task_reminder_follows_due_date_and_is_dropped_on_complete(storage: Storage) -> None:
+    calendar = InMemoryCalendar(TIMEZONE)
+    create = {"op": "create", "type": "task", "title": "Отчёт", "start": "2026-11-13"}
+    execute_plan(plan_record([create], []), calendar, storage, NOW)
+    task_id = calendar.entries[0]["id"]
+    move = {"op": "update", "type": "task", "title": "Отчёт", "target": task_id}
+    move["start"] = "2026-11-14"
+    snapshot = calendar.snapshot(NOW)
+    execute_plan(
+        PlanRecord(**{**plan_record([move], snapshot).__dict__, "plan_id": "p2"}),
+        calendar,
+        storage,
+        NOW,
+    )
+
+    assert storage.claim_due_reminders(datetime.fromisoformat("2026-11-13T09:00:00+03:00")) == []
+    due_day = storage.claim_due_reminders(datetime.fromisoformat("2026-11-14T09:00:00+03:00"))
+    assert [reminder["text"] for reminder in due_day] == ["Сегодня срок: Отчёт"]
+
+
+def test_completed_task_has_no_reminder(storage: Storage) -> None:
+    calendar = InMemoryCalendar(TIMEZONE)
+    create = {"op": "create", "type": "task", "title": "Отчёт", "start": "2026-11-13"}
+    execute_plan(plan_record([create], []), calendar, storage, NOW)
+    done = {"op": "complete", "type": "task", "title": "Отчёт"}
+    done["target"] = calendar.entries[0]["id"]
+    snapshot = calendar.snapshot(NOW)
+    execute_plan(
+        PlanRecord(**{**plan_record([done], snapshot).__dict__, "plan_id": "p2"}),
+        calendar,
+        storage,
+        NOW,
+    )
+
+    assert storage.claim_due_reminders(datetime.fromisoformat("2026-11-14T00:00:00+03:00")) == []
+
+
+def test_default_reminder_in_the_past_is_skipped(storage: Storage) -> None:
+    calendar = InMemoryCalendar(TIMEZONE)
+    soon = {**MEETING, "remind": None}
+    soon["start"] = (NOW + timedelta(minutes=5)).isoformat()
+    soon["end"] = (NOW + timedelta(minutes=60)).isoformat()
+
+    execute_plan(plan_record([soon], []), calendar, storage, NOW)
+
+    assert len(calendar.entries) == 1
+    assert storage.claim_due_reminders(NOW + timedelta(hours=1)) == []

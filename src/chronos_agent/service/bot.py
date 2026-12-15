@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 import httpx
 from aiogram import Bot, Dispatcher, F
 from aiogram.enums import ChatAction
-from aiogram.exceptions import TelegramNetworkError
+from aiogram.exceptions import TelegramAPIError, TelegramNetworkError
 from aiogram.filters import CommandStart
 from aiogram.types import (
     CallbackQuery,
@@ -30,7 +30,10 @@ from aiogram.types import (
 from chronos_agent.service.log_setup import configure_logging
 
 REMINDER_POLL_SECONDS = 60
-API_TIMEOUT_SECONDS = 120
+# Агент в API не начинает новый шаг после 60 с, а последний вызов модели может занять ещё 60 с.
+API_TIMEOUT_SECONDS = 150
+# Telegram гасит индикатор «печатает…» примерно через 5 с, поэтому он обновляется чаще.
+TYPING_REFRESH_SECONDS = 4
 VOICE_TEXT = "Голосовые сообщения пока не понимаю, напишите текстом."
 START_TEXT = (
     "Я помогаю планировать дела. Напишите, например: «завтра в 15 созвон с Петей, до пятницы "
@@ -83,6 +86,16 @@ def reply_markup(reply: dict) -> InlineKeyboardMarkup | None:
     return None
 
 
+async def keep_typing(bot: Bot, chat_id: int) -> None:
+    """Показывает «печатает…», пока задачу не отменят. Ошибки Telegram не мешают ответу."""
+    while True:
+        try:
+            await bot.send_chat_action(chat_id, ChatAction.TYPING)
+        except TelegramAPIError as exc:
+            log.warning("индикатор набора: %s", type(exc).__name__)
+        await asyncio.sleep(TYPING_REFRESH_SECONDS)
+
+
 def build_dispatcher(api: httpx.AsyncClient) -> Dispatcher:
     dispatcher = Dispatcher()
 
@@ -110,10 +123,13 @@ def build_dispatcher(api: httpx.AsyncClient) -> Dispatcher:
 
     @dispatcher.message(F.text)
     async def text(message: Message, bot: Bot) -> None:
-        await bot.send_chat_action(message.chat.id, ChatAction.TYPING)
-        reply = await call_api(
-            "/v1/messages", {"user_id": message.from_user.id, "text": message.text}
-        )
+        typing = asyncio.create_task(keep_typing(bot, message.chat.id))
+        try:
+            reply = await call_api(
+                "/v1/messages", {"user_id": message.from_user.id, "text": message.text}
+            )
+        finally:
+            typing.cancel()
         if reply is None:
             await message.answer(API_ERROR_TEXT)
             return
@@ -145,15 +161,34 @@ def build_dispatcher(api: httpx.AsyncClient) -> Dispatcher:
     return dispatcher
 
 
+async def send_reminders(bot: Bot, reminders: list[dict]) -> int:
+    """Отправляет напоминания по одному. Возвращает число отправленных.
+
+    Ошибка одного напоминания, например пользователь заблокировал бота, не мешает остальным.
+    """
+    sent = 0
+    for reminder in reminders:
+        try:
+            await bot.send_message(reminder["user_id"], reminder["text"])
+        except TelegramAPIError as exc:
+            log.warning("напоминание %s: %s", reminder.get("reminder_id"), type(exc).__name__)
+            continue
+        sent += 1
+    return sent
+
+
 async def reminder_loop(bot: Bot, api: httpx.AsyncClient) -> None:
+    """Раз в минуту забирает наступившие напоминания. Цикл не завершается из-за ошибки:
+    иначе напоминания перестали бы приходить, а контейнер бота продолжал бы работать."""
     while True:
         try:
             response = await api.post("/v1/reminders/claim")
             response.raise_for_status()
-            for reminder in response.json():
-                await bot.send_message(reminder["user_id"], reminder["text"])
+            await send_reminders(bot, response.json())
         except (httpx.HTTPError, OSError) as exc:
             log.warning("напоминания: %s", exc)
+        except Exception:
+            log.exception("напоминания: непредвиденная ошибка, цикл продолжается")
         await asyncio.sleep(REMINDER_POLL_SECONDS)
 
 

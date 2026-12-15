@@ -1,7 +1,8 @@
 """Тексты ответов бота: план, уточняющий вопрос, ответ о расписании.
 
 Предупреждения из раздела 1.4: пересечение новой встречи с занятым временем и участники,
-которые получат уведомление об изменении.
+которые получат уведомление об изменении. Время напоминания, подставленное ботом, помечается
+«по умолчанию», а части сообщения, которые не удалось разобрать, перечисляются отдельно.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from zoneinfo import ZoneInfo
 
 from chronos_agent.common.plan_schema import PlanError, resolve_date
 from chronos_agent.service import slots
+from chronos_agent.service.executor import DEFAULT_MEETING_REMINDER_MINUTES, TASK_REMINDER_TIME
 
 WEEKDAYS_SHORT = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
 TYPE_NAMES = {"event": "Встреча", "task": "Задача", "reminder": "Напоминание"}
@@ -50,6 +52,10 @@ def describe_item(item: dict, zone: ZoneInfo) -> str:
         lead = slots.moment(item["start"], zone) - slots.moment(item["remind"], zone)
         minutes = int(lead.total_seconds() // 60)
         text += f", напомню за {minutes} мин"
+    elif item["op"] == "create" and item["type"] == "event":
+        text += f", напомню за {DEFAULT_MEETING_REMINDER_MINUTES} мин (по умолчанию)"
+    elif item["op"] == "create" and item["type"] == "task":
+        text += f", напомню в {TASK_REMINDER_TIME:%H:%M} в день срока"
     if item["op"] == "update":
         text = f"{OP_NAMES['update']}: {text}"
     return text
@@ -67,11 +73,13 @@ def plan_text(
     snapshot: list[dict],
     timezone: str,
     free_options: dict[int, list[datetime]],
+    notes: list[str],
 ) -> str:
     """Текст плана с предупреждениями о пересечениях и вариантами свободного времени.
 
     Args:
         free_options: результат `slots.alternatives`, варианты переноса для встреч плана.
+        notes: строки после плана: что не разобрано и какие записи бот менять не стал.
     """
     zone = ZoneInfo(timezone)
     by_id = {entry["id"]: entry for entry in snapshot}
@@ -91,7 +99,25 @@ def plan_text(
         target = by_id.get(item.get("target") or "")
         if target and target.get("attendees") and item["op"] in ("update", "delete"):
             lines.append("   участники получат уведомление об изменении")
+    lines += notes
     return "\n".join(lines)
+
+
+def unparsed_note(fragments: list[str]) -> str | None:
+    """Строка о частях сообщения, которые не превратились в элементы плана."""
+    quoted = [f"«{fragment}»" for fragment in fragments if fragment]
+    if not quoted:
+        return None
+    return f"Не разобрал: {', '.join(quoted)}. Напишите это отдельным сообщением."
+
+
+def foreign_note(titles: list[str]) -> str:
+    """Строка о встречах, которые бот не меняет, потому что их организатор другой человек."""
+    quoted = ", ".join(f"«{title}»" for title in titles)
+    return (
+        f"Не меняю {quoted}: организатор другой человек, перенести или отменить "
+        "встречу может только он."
+    )
 
 
 def confirm_text(items: list[dict], failed_indexes: set[int], timezone: str) -> str:

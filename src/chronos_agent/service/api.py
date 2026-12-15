@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import hmac
 import logging
 import os
 import time
@@ -48,6 +49,12 @@ TELEGRAM_SEND_ATTEMPTS = 3
 TELEGRAM_SEND_TIMEOUT_SECONDS = 5
 TELEGRAM_RETRY_PAUSE_SECONDS = 1
 STUB_SEED = 20261216
+# Раздел 3.3: ограничения вычислений на одно сообщение. Самый длинный ответ модели с
+# рассуждением на dev и test занял 3 620 токенов, лимит оставляет двукратный запас.
+AGENT_MAX_OUTPUT_TOKENS = 8192
+# Агент не начинает новый шаг после 60 с. Последний вызов может занять ещё до двух таймаутов
+# по 30 с (вызов и повтор), поэтому бот ждёт API 150 с (`bot.API_TIMEOUT_SECONDS`).
+AGENT_DEADLINE_SECONDS = 60
 
 MESSAGES = Counter("chronos_messages_total", "Обработанные сообщения по исходу", ["kind"])
 DECISIONS = Counter("chronos_decisions_total", "Решения по плану", ["action", "kind"])
@@ -95,9 +102,17 @@ def _out(reply: BotReply) -> ReplyOut:
     )
 
 
-def hashed_user(user_id: int) -> str:
-    """Идентификатор пользователя для логов: в логах не должно быть id Telegram (раздел 3.3)."""
-    return sha256(str(user_id).encode()).hexdigest()[:12]
+def hashed_user(user_id: int, salt: str) -> str:
+    """Идентификатор пользователя для логов: в логах не должно быть id Telegram (раздел 4.6).
+
+    HMAC с секретом, а не просто хеш: id Telegram это число из небольшого диапазона, и хеш
+    без секрета восстанавливается перебором.
+
+    Args:
+        user_id: id пользователя Telegram.
+        salt: секрет сервиса, здесь `CHRONOS_API_TOKEN`.
+    """
+    return hmac.new(salt.encode(), str(user_id).encode(), sha256).hexdigest()[:12]
 
 
 def current_service(request: Request) -> ChronosService:
@@ -116,7 +131,12 @@ def build_service(settings: Settings, http: httpx.Client) -> ChronosService:
         calendars = GoogleCalendars(storage, client, http)
     else:
         calendars = MemoryCalendars(settings.memory_timezone)
-    agent = Agent(model=settings.model, thinking=settings.thinking)
+    agent = Agent(
+        model=settings.model,
+        thinking=settings.thinking,
+        max_output_tokens=AGENT_MAX_OUTPUT_TOKENS,
+        deadline_seconds=AGENT_DEADLINE_SECONDS,
+    )
     if settings.llm_backend == "stub":
         agent.llm = StubLLM(load_latencies(LATENCY_SOURCE), seed=STUB_SEED)
     else:
@@ -150,6 +170,9 @@ def create_app(
 
     app = FastAPI(title="Chronos Agent", lifespan=lifespan)
 
+    def user_tag(user_id: int) -> str:
+        return hashed_user(user_id, app.state.settings.api_token)
+
     def check_token(request: Request, x_api_token: str = Header(default="")) -> None:
         if x_api_token != request.app.state.settings.api_token:
             raise HTTPException(status_code=401, detail="неверный X-Api-Token")
@@ -170,7 +193,7 @@ def create_app(
         MESSAGE_SECONDS.observe(elapsed)
         MESSAGES.labels(reply.kind).inc()
         log.info(
-            "message user=%s kind=%s seconds=%.2f", hashed_user(body.user_id), reply.kind, elapsed
+            "message user=%s kind=%s seconds=%.2f", user_tag(body.user_id), reply.kind, elapsed
         )
         return _out(reply)
 
@@ -200,7 +223,7 @@ def create_app(
             reply = getattr(chronos, action)(body.user_id, plan_id)
             DECISIONS.labels(action, reply.kind).inc()
             log.info(
-                "%s user=%s plan=%s kind=%s", action, hashed_user(body.user_id), plan_id, reply.kind
+                "%s user=%s plan=%s kind=%s", action, user_tag(body.user_id), plan_id, reply.kind
             )
             return _out(reply)
 
@@ -217,7 +240,7 @@ def create_app(
     def move_plan(plan_id: str, body: MoveIn, chronos: ServiceDependency) -> ReplyOut:
         reply = chronos.move(body.user_id, plan_id, body.item_index, body.start)
         DECISIONS.labels("move", reply.kind).inc()
-        log.info("move user=%s plan=%s kind=%s", hashed_user(body.user_id), plan_id, reply.kind)
+        log.info("move user=%s plan=%s kind=%s", user_tag(body.user_id), plan_id, reply.kind)
         return _out(reply)
 
     @app.post("/v1/reminders/claim", dependencies=[Depends(check_token)])
@@ -241,16 +264,22 @@ def create_app(
             request.app.state.settings.telegram_bot_token,
             request.app.state.http,
             user_id,
+            user_tag(user_id),
             "Google Calendar подключён. Напишите, что запланировать.",
         )
-        log.info("connected user=%s notified=%s", hashed_user(user_id), notified)
+        log.info("connected user=%s notified=%s", user_tag(user_id), notified)
         return HTMLResponse("<p>Готово, Google Calendar подключён. Вернитесь в Telegram.</p>")
 
     return app
 
 
-def _notify(bot_token: str | None, http: httpx.Client, user_id: int, text: str) -> bool:
+def _notify(
+    bot_token: str | None, http: httpx.Client, user_id: int, user_log_tag: str, text: str
+) -> bool:
     """Отправляет пользователю сообщение от имени бота, повторяя попытку при сетевой ошибке.
+
+    Args:
+        user_log_tag: идентификатор пользователя для лога из `hashed_user`.
 
     Returns:
         True, если Telegram принял сообщение. Ошибка не пробрасывается: страница OAuth
@@ -270,7 +299,7 @@ def _notify(bot_token: str | None, http: httpx.Client, user_id: int, text: str) 
         except httpx.HTTPError as exc:
             log.warning(
                 "не удалось отправить сообщение в Telegram user=%s попытка=%d ошибка=%s",
-                hashed_user(user_id),
+                user_log_tag,
                 attempt,
                 type(exc).__name__,
             )

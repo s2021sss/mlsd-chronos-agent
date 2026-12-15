@@ -1,7 +1,7 @@
 """Ядро сервиса: сообщение пользователя превращается в план, план выполняется после подтверждения.
 
 Поток одного сообщения (раздел 2.2):
-1. снимок календаря пользователя в формате имитации из HW3;
+1. снимок календаря пользователя в формате имитации календаря офлайн-оценки («Этап 2»);
 2. агент из `chronos_agent.agent.loop` с инструментами чтения этого снимка;
 3. план, вопрос или ответ сохраняются в SQLite вместе со снимком;
 4. после «Подтвердить» план выполняет `executor.execute_plan` без LLM.
@@ -11,6 +11,10 @@
 Склеиваются не больше двух сообщений: если и после ответа на вопрос данных не хватает, новым
 контекстом становится только последнее сообщение. Иначе несвязанные фразы копились бы в одну
 растущую склейку (это нашёл нагрузочный тест с настоящей моделью, раздел 4.4).
+
+Перенос и отмену встреч, где пользователь не организатор, бот из плана убирает и объясняет
+почему (раздел 1.3). Ответ модели в `prediction` при этом не меняется, исполнитель получает
+оставшиеся элементы через `approved_items`.
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import openai
 
+from chronos_agent.agent.loop import AgentDeadlineExceeded
 from chronos_agent.service import slots, texts
 from chronos_agent.service.calendar_backend import (
     CalendarApiError,
@@ -184,7 +189,7 @@ class ChronosService:
         except CalendarApiError:
             return BotReply("error", CALENDAR_ERROR_TEXT)
 
-        context = self.storage.pop_pending_context(user_id)
+        context, previous_plan_id = self.storage.pop_pending_context(user_id)
         self.storage.close_pending_plans(user_id)
         full_text = f"{context}\n{text}" if context else text
         local_now = now.astimezone(ZoneInfo(timezone)).replace(microsecond=0)
@@ -199,15 +204,29 @@ class ChronosService:
         started = time.perf_counter()
         try:
             prediction = self.agent(example)
-        except (openai.APIError, httpx.HTTPError):
+        except (openai.APIError, httpx.HTTPError, AgentDeadlineExceeded):
             if context:
                 self.storage.set_pending_context(user_id, context)
+            if previous_plan_id:
+                self.storage.set_pending_edit(user_id, previous_plan_id)
             return BotReply("error", MODEL_ERROR_TEXT)
         latency = time.perf_counter() - started
         trace = prediction.pop("trace", {})
         outcome = prediction["outcome"]
         if outcome == "clarify":
             self.storage.set_pending_context(user_id, text if context else full_text)
+            if previous_plan_id:
+                self.storage.set_pending_edit(user_id, previous_plan_id)
+        notes, approved_items = [], None
+        if outcome == "plan":
+            approved_items, foreign_titles = _without_foreign_changes(prediction["items"], snapshot)
+            if foreign_titles:
+                notes.append(texts.foreign_note(foreign_titles))
+            unparsed = texts.unparsed_note(trace.get("unparsed", []))
+            if unparsed:
+                notes.append(unparsed)
+        items = approved_items if approved_items is not None else prediction["items"]
+        has_actions = outcome == "plan" and bool(items)
         record = PlanRecord(
             plan_id=plan_id,
             user_id=user_id,
@@ -217,16 +236,18 @@ class ChronosService:
             calendar_snapshot=snapshot,
             prediction=prediction,
             outcome=outcome,
-            status="pending" if outcome == "plan" else "closed",
-            approved_items=None,
+            status="pending" if has_actions else "closed",
+            approved_items=approved_items,
+            previous_plan_id=previous_plan_id,
         )
         self.storage.save_plan(record, latency, trace)
-        if outcome == "plan":
-            items = prediction["items"]
+        if has_actions:
             free_options = slots.alternatives(items, snapshot, now, timezone)
-            reply_text = texts.plan_text(items, snapshot, timezone, free_options)
+            reply_text = texts.plan_text(items, snapshot, timezone, free_options, notes)
             moves = _move_buttons(items, free_options, timezone)
             return BotReply("plan", reply_text, plan_id=plan_id, items=items, moves=moves)
+        if outcome == "plan":
+            return BotReply("status", "\n".join(notes))
         if outcome == "clarify":
             return BotReply("clarify", texts.clarify_text(prediction["missing"]))
         if outcome == "answer":
@@ -248,7 +269,7 @@ class ChronosService:
             return BotReply("status", PLAN_DECIDED_TEXT)
         try:
             calendar = self.calendars.for_user(user_id)
-            results = execute_plan(plan, calendar, self.storage)
+            results = execute_plan(plan, calendar, self.storage, self.clock())
         except NotConnected:
             self.storage.switch_plan_status(plan_id, ("executing",), "pending")
             return self._connect_reply(user_id)
@@ -279,6 +300,7 @@ class ChronosService:
         if not self.storage.switch_plan_status(plan_id, ("pending",), "edited"):
             return BotReply("status", PLAN_DECIDED_TEXT)
         self.storage.set_pending_context(user_id, f"{plan.text}\n{EDIT_MARKER}")
+        self.storage.set_pending_edit(user_id, plan_id)
         return BotReply("status", "Напишите, что поправить, например «не в 15, а в 16».")
 
     def move(self, user_id: int, plan_id: str, item_index: int, start: str) -> BotReply:
@@ -308,6 +330,28 @@ class ChronosService:
 
     def claim_due_reminders(self) -> list[dict]:
         return self.storage.claim_due_reminders(self.clock())
+
+
+def _without_foreign_changes(
+    items: list[dict], snapshot: list[dict]
+) -> tuple[list[dict] | None, list[str]]:
+    """Убирает перенос и отмену встреч, у которых пользователь не организатор.
+
+    Returns:
+        Пару `(элементы для исполнителя, названия убранных встреч)`. Если убирать нечего,
+        первый элемент None: исполнитель возьмёт ответ модели как есть.
+    """
+    by_id = {entry["id"]: entry for entry in snapshot}
+    kept, foreign_titles = [], []
+    for item in items:
+        target = by_id.get(item.get("target") or "")
+        if target and target.get("foreign") and item["op"] in ("update", "delete"):
+            foreign_titles.append(target["title"])
+        else:
+            kept.append(item)
+    if not foreign_titles:
+        return None, []
+    return kept, foreign_titles
 
 
 def _move_buttons(

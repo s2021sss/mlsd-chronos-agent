@@ -14,14 +14,17 @@ TIMEZONE = "Europe/Moscow"
 
 
 class ScriptedLLM:
-    """LLM, которая на каждый вызов отдаёт следующий `submit` из списка и запоминает запросы."""
+    """LLM, которая на каждый вызов отдаёт следующий `submit` из списка и запоминает запросы
+    и параметры вызова."""
 
     def __init__(self, submits: list[dict]) -> None:
         self.submits = list(submits)
         self.requests: list[list[dict]] = []
+        self.params: list[dict] = []
 
     def chat(self, messages: list[dict], tools: list[dict] | None, run: int, **params) -> Reply:
         self.requests.append(list(messages))
+        self.params.append(params)
         arguments = json.dumps(self.submits.pop(0), ensure_ascii=False)
         call = {
             "id": "c1",

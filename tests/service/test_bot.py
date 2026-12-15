@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 
-from chronos_agent.service.bot import plan_keyboard
+from aiogram.exceptions import TelegramForbiddenError
+from aiogram.methods import SendMessage
+
+from chronos_agent.service.bot import plan_keyboard, send_reminders
 
 PLAN_ID = "bdb615f864e0417da535852b1c95e283"
 TELEGRAM_CALLBACK_LIMIT_BYTES = 64
+BLOCKED_USER, ACTIVE_USER = 1, 2
 
 
 def test_move_buttons_fit_telegram_limit_and_keep_time() -> None:
@@ -27,3 +32,25 @@ def test_move_buttons_fit_telegram_limit_and_keep_time() -> None:
         "Изменить",
         "Отменить",
     ]
+
+
+def test_blocked_user_does_not_stop_other_reminders() -> None:
+    class BlockingBot:
+        def __init__(self) -> None:
+            self.delivered: list[int] = []
+
+        async def send_message(self, chat_id: int, text: str) -> None:
+            if chat_id == BLOCKED_USER:
+                raise TelegramForbiddenError(SendMessage(chat_id=chat_id, text=text), "blocked")
+            self.delivered.append(chat_id)
+
+    bot = BlockingBot()
+    reminders = [
+        {"reminder_id": 1, "user_id": BLOCKED_USER, "text": "скоро"},
+        {"reminder_id": 2, "user_id": ACTIVE_USER, "text": "скоро"},
+    ]
+
+    sent = asyncio.run(send_reminders(bot, reminders))
+
+    assert sent == 1
+    assert bot.delivered == [ACTIVE_USER]

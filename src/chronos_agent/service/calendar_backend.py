@@ -5,8 +5,9 @@
 Пишет в календарь только исполнитель после подтверждения (раздел 2.1).
 
 Запись снимка: `{"id", "type": "event" | "task" | "reminder", "title", "start", "end"?,
-"status": "free"?, "recurring": true?, "attendees": true?}`. `start` и `end` в ISO 8601 с
-часовым поясом, у задачи `start` это срок `ГГГГ-ММ-ДД`.
+"status": "free"?, "recurring": true?, "attendees": true?, "foreign": true?}`. `start` и `end`
+в ISO 8601 с часовым поясом, у задачи `start` это срок `ГГГГ-ММ-ДД`. `foreign` значит, что
+пользователь не организатор события.
 """
 
 from __future__ import annotations

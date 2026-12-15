@@ -36,6 +36,9 @@ SNAPSHOT_DAYS_AFTER = 60
 MAX_EVENT_PAGES = 4
 REMINDER_EVENT_MINUTES = 15
 PRIVATE_KIND_KEY = "chronos_kind"
+# По умолчанию Google шлёт уведомление об изменении только гостям вне Google Calendar
+# (`externalOnly`). Бот обещает, что участники узнают о переносе и отмене (раздел 1.4).
+NOTIFY_ALL_GUESTS = {"sendUpdates": "all"}
 
 
 class GoogleAuthExpired(RuntimeError):
@@ -230,7 +233,7 @@ class GoogleCalendar:
         self._call(
             "PATCH",
             f"{CALENDAR_API}/events/{event_id}",
-            None,
+            NOTIFY_ALL_GUESTS,
             {
                 "start": {"dateTime": start.isoformat(), "timeZone": self.timezone_name},
                 "end": {"dateTime": end.isoformat(), "timeZone": self.timezone_name},
@@ -239,7 +242,7 @@ class GoogleCalendar:
 
     def delete_event(self, event_id: str) -> None:
         try:
-            self._call("DELETE", f"{CALENDAR_API}/events/{event_id}", None, None)
+            self._call("DELETE", f"{CALENDAR_API}/events/{event_id}", NOTIFY_ALL_GUESTS, None)
         except CalendarApiError as exc:
             if exc.status != 410:
                 raise
@@ -259,7 +262,11 @@ class GoogleCalendar:
 
 
 def _event_entry(event: dict, zone: ZoneInfo) -> dict | None:
-    """Событие Google в формате снимка. Отменённые и отклонённые события пропускаются."""
+    """Событие Google в формате снимка. Отменённые и отклонённые события пропускаются.
+
+    `foreign: true` ставится, если организатор события не владелец календаря: такие встречи
+    бот не переносит и не удаляет (раздел 1.3).
+    """
     if event.get("status") == "cancelled":
         return None
     attendees = event.get("attendees") or []
@@ -287,4 +294,7 @@ def _event_entry(event: dict, zone: ZoneInfo) -> dict | None:
         entry["recurring"] = True
     if any(not a.get("self") for a in attendees):
         entry["attendees"] = True
+    organizer = event.get("organizer")
+    if organizer is not None and not organizer.get("self", False):
+        entry["foreign"] = True
     return entry

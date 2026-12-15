@@ -1,12 +1,14 @@
 """SQLite-хранилище сервиса: пользователи, планы, выполненные элементы, напоминания.
 
 Вместе с каждым сообщением сохраняются момент отправки и снимок календаря, который видел
-агент (раздел 3.3, шаг 4): по ним сообщения пилота можно разобрать другой моделью. Токены
-Google хранятся зашифрованными ключом `CHRONOS_TOKEN_KEY`.
+агент (раздел 3.3, шаг 5): по ним сообщения пилота можно разобрать другой моделью. Токены
+Google хранятся зашифрованными ключом `CHRONOS_TOKEN_KEY`, остальные поля открытым текстом.
 
 Статусы плана: `pending` ждёт решения, `executing` выполняется, `done` выполнен, `failed`
-выполнен с ошибками, `cancelled` отменён, `edited` пользователь попросил исправить, `closed`
-исход не план (вопрос, ответ, «не умею»).
+выполнен с ошибками, `cancelled` пользователь отменил кнопкой, `superseded` план закрыт новым
+сообщением без решения, `edited` пользователь попросил исправить, `closed` исход не план
+(вопрос, ответ, «не умею»). У плана, построенного после «Изменить», в `previous_plan_id` id
+исправленного плана: по этой паре считаются исправленные элементы (раздел 2.1).
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
     access_token BLOB,
     access_expires_at REAL,
     pending_context TEXT,
+    pending_plan_id TEXT,
     created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS oauth_states (
@@ -51,7 +54,8 @@ CREATE TABLE IF NOT EXISTS plans (
     prompt_tokens INTEGER NOT NULL,
     completion_tokens INTEGER NOT NULL,
     decided_at TEXT,
-    approved_items TEXT
+    approved_items TEXT,
+    previous_plan_id TEXT
 );
 CREATE INDEX IF NOT EXISTS plans_by_user ON plans (user_id, received_at);
 CREATE TABLE IF NOT EXISTS executed_items (
@@ -74,7 +78,8 @@ CREATE INDEX IF NOT EXISTS reminders_due ON reminders (sent_at, remind_at);
 """
 OAUTH_STATE_TTL_SECONDS = 15 * 60
 # Колонки, добавленные после первого запуска: в базе на томе их создаёт ALTER TABLE.
-ADDED_PLAN_COLUMNS = {"approved_items": "TEXT"}
+ADDED_PLAN_COLUMNS = {"approved_items": "TEXT", "previous_plan_id": "TEXT"}
+ADDED_USER_COLUMNS = {"pending_plan_id": "TEXT"}
 
 
 def utc_now_text() -> str:
@@ -99,9 +104,12 @@ class PlanRecord:
     prediction: dict
     outcome: str
     status: str
-    # Элементы, которые утвердил пользователь, если он поменял план кнопкой «Перенести на …».
+    # Элементы для исполнителя, если они отличаются от ответа модели: пользователь перенёс
+    # встречу кнопкой «Перенести на …» или бот убрал встречи, где пользователь не организатор.
     # Ответ модели в `prediction` не меняется: по нему считаются офлайн-метрики.
     approved_items: list[dict] | None
+    # План, который пользователь исправлял кнопкой «Изменить», если этот план его исправление.
+    previous_plan_id: str | None
 
     @property
     def items(self) -> list[dict]:
@@ -121,10 +129,11 @@ class Storage:
         self._db.execute("PRAGMA journal_mode=WAL")
         self._db.execute("PRAGMA busy_timeout=5000")
         self._db.executescript(SCHEMA)
-        existing = {row["name"] for row in self._db.execute("PRAGMA table_info(plans)")}
-        for column, column_type in ADDED_PLAN_COLUMNS.items():
-            if column not in existing:
-                self._db.execute(f"ALTER TABLE plans ADD COLUMN {column} {column_type}")
+        for table, added_columns in (("plans", ADDED_PLAN_COLUMNS), ("users", ADDED_USER_COLUMNS)):
+            existing = {row["name"] for row in self._db.execute(f"PRAGMA table_info({table})")}
+            for column, column_type in added_columns.items():
+                if column not in existing:
+                    self._db.execute(f"ALTER TABLE {table} ADD COLUMN {column} {column_type}")
         self._lock = threading.Lock()
         self._cipher = Fernet(token_key.encode()) if token_key else None
 
@@ -226,15 +235,28 @@ class Storage:
         self.ensure_user(user_id)
         self._execute("UPDATE users SET pending_context = ? WHERE user_id = ?", (context, user_id))
 
-    def pop_pending_context(self, user_id: int) -> str | None:
+    def set_pending_edit(self, user_id: int, plan_id: str) -> None:
+        """Запоминает план, который пользователь исправляет кнопкой «Изменить»."""
+        self.ensure_user(user_id)
+        self._execute("UPDATE users SET pending_plan_id = ? WHERE user_id = ?", (plan_id, user_id))
+
+    def pop_pending_context(self, user_id: int) -> tuple[str | None, str | None]:
+        """Контекст для склейки со следующим сообщением и исправляемый план, оба сбрасываются.
+
+        Returns:
+            Пара `(контекст, id исправляемого плана)`, любой из элементов может быть None.
+        """
         with self._lock:
             row = self._db.execute(
-                "SELECT pending_context FROM users WHERE user_id = ?", (user_id,)
+                "SELECT pending_context, pending_plan_id FROM users WHERE user_id = ?", (user_id,)
             ).fetchone()
             self._db.execute(
-                "UPDATE users SET pending_context = NULL WHERE user_id = ?", (user_id,)
+                "UPDATE users SET pending_context = NULL, pending_plan_id = NULL WHERE user_id = ?",
+                (user_id,),
             )
-        return row["pending_context"] if row else None
+        if row is None:
+            return None, None
+        return row["pending_context"], row["pending_plan_id"]
 
     # --- планы ---
 
@@ -247,8 +269,8 @@ class Storage:
         self._execute(
             "INSERT INTO plans (plan_id, user_id, received_at, text, timezone, calendar_snapshot,"
             " prediction, outcome, status, latency_seconds, llm_steps, prompt_tokens,"
-            " completion_tokens, approved_items)"
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            " completion_tokens, approved_items, previous_plan_id)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (
                 plan.plan_id,
                 plan.user_id,
@@ -266,6 +288,7 @@ class Storage:
                 None
                 if plan.approved_items is None
                 else json.dumps(plan.approved_items, ensure_ascii=False),
+                plan.previous_plan_id,
             ),
         )
 
@@ -273,19 +296,22 @@ class Storage:
         row = self._fetch_one("SELECT * FROM plans WHERE plan_id = ?", (plan_id,))
         if row is None:
             return None
-        return PlanRecord(
-            plan_id=row["plan_id"],
-            user_id=row["user_id"],
-            text=row["text"],
-            timezone=row["timezone"],
-            received_at=row["received_at"],
-            calendar_snapshot=json.loads(row["calendar_snapshot"]),
-            prediction=json.loads(row["prediction"]),
-            outcome=row["outcome"],
-            status=row["status"],
-            approved_items=None
-            if row["approved_items"] is None
-            else json.loads(row["approved_items"]),
+        return _plan_from_row(row)
+
+    def plans_since(self, since: datetime) -> list[PlanRecord]:
+        """Все записи `plans`, полученные не раньше `since`, в порядке получения."""
+        rows = self._fetch(
+            "SELECT * FROM plans WHERE received_at >= ? ORDER BY received_at",
+            (since.astimezone(UTC).isoformat(timespec="seconds"),),
+        )
+        return [_plan_from_row(row) for row in rows]
+
+    def plan_costs_since(self, since: datetime) -> list[sqlite3.Row]:
+        """Исход, задержка, шаги агента и токены каждого сообщения с `since` для сводки пилота."""
+        return self._fetch(
+            "SELECT outcome, latency_seconds, llm_steps, prompt_tokens, completion_tokens "
+            "FROM plans WHERE received_at >= ?",
+            (since.astimezone(UTC).isoformat(timespec="seconds"),),
         )
 
     def approve_items(self, plan_id: str, items: list[dict]) -> bool:
@@ -322,9 +348,12 @@ class Storage:
 
     def close_pending_plans(self, user_id: int) -> None:
         """Новое сообщение закрывает неподтверждённые планы: кнопки старого плана больше не
-        действуют, иначе можно подтвердить план, построенный по устаревшему календарю."""
+        действуют, иначе можно подтвердить план, построенный по устаревшему календарю.
+
+        Статус `superseded`, а не `cancelled`: пользователь план не отменял, а просто не ответил
+        на него, и в cancel rate такой план не входит (раздел 2.1)."""
         self._execute(
-            "UPDATE plans SET status = 'cancelled', decided_at = ? "
+            "UPDATE plans SET status = 'superseded', decided_at = ? "
             "WHERE user_id = ? AND status = 'pending'",
             (utc_now_text(), user_id),
         )
@@ -389,3 +418,20 @@ class Storage:
                 (utc_now_text(), moment),
             ).fetchall()
         return [dict(row) for row in rows]
+
+
+def _plan_from_row(row: sqlite3.Row) -> PlanRecord:
+    """Запись таблицы `plans` в виде `PlanRecord`."""
+    return PlanRecord(
+        plan_id=row["plan_id"],
+        user_id=row["user_id"],
+        text=row["text"],
+        timezone=row["timezone"],
+        received_at=row["received_at"],
+        calendar_snapshot=json.loads(row["calendar_snapshot"]),
+        prediction=json.loads(row["prediction"]),
+        outcome=row["outcome"],
+        status=row["status"],
+        approved_items=None if row["approved_items"] is None else json.loads(row["approved_items"]),
+        previous_plan_id=row["previous_plan_id"],
+    )

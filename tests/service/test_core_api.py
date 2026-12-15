@@ -153,7 +153,7 @@ def test_model_timeout_keeps_context(storage: Storage) -> None:
     reply = chronos.handle_message(USER, "завтра в 15")
 
     assert reply.kind == "error"
-    assert storage.pop_pending_context(USER) == "созвон с Петей"
+    assert storage.pop_pending_context(USER) == ("созвон с Петей", None)
 
 
 @pytest.fixture
@@ -233,7 +233,9 @@ def test_telegram_notify_retries_network_error(monkeypatch) -> None:
 
     monkeypatch.setattr(api_module.time, "sleep", lambda seconds: None)
     with httpx.Client(transport=httpx.MockTransport(telegram)) as http:
-        delivered = api_module._notify("bot-token", http, USER, "Google Calendar подключён.")
+        delivered = api_module._notify(
+            "bot-token", http, USER, "user-tag", "Google Calendar подключён."
+        )
 
     assert delivered is True
     assert attempts == ["/botbot-token/sendMessage", "/botbot-token/sendMessage"]
@@ -245,7 +247,7 @@ def test_telegram_notify_gives_up_after_attempts(monkeypatch) -> None:
 
     monkeypatch.setattr(api_module.time, "sleep", lambda seconds: None)
     with httpx.Client(transport=httpx.MockTransport(telegram)) as http:
-        assert api_module._notify("bot-token", http, USER, "текст") is False
+        assert api_module._notify("bot-token", http, USER, "user-tag", "текст") is False
 
 
 def test_confirm_text_lists_done_and_failed_items() -> None:
@@ -256,9 +258,9 @@ def test_confirm_text_lists_done_and_failed_items() -> None:
 
     assert text == (
         "Внёс в календарь 1 из 2:\n"
-        "1. Встреча «Созвон», ср 11.11 15:00\n"
+        "1. Встреча «Созвон», ср 11.11 15:00, напомню за 15 мин (по умолчанию)\n"
         "Не получилось:\n"
-        "2. Задача «Отчёт», срок пт 13.11\n"
+        "2. Задача «Отчёт», срок пт 13.11, напомню в 09:00 в день срока\n"
         "Нажмите «Подтвердить» ещё раз, чтобы повторить."
     )
 

@@ -29,6 +29,7 @@ EVENTS = [
         "summary": "Созвон с Петей",
         "start": {"dateTime": "2026-11-11T15:00:00+03:00"},
         "end": {"dateTime": "2026-11-11T16:00:00+03:00"},
+        "organizer": {"email": "me@x", "self": True},
     },
     {
         "id": "e2",
@@ -50,6 +51,7 @@ EVENTS = [
         "start": {"dateTime": "2026-11-12T10:00:00+03:00"},
         "end": {"dateTime": "2026-11-12T10:30:00+03:00"},
         "attendees": [{"email": "me@x", "self": True}, {"email": "boss@x"}],
+        "organizer": {"email": "boss@x"},
     },
     {
         "id": "e5",
@@ -102,6 +104,7 @@ def test_snapshot_matches_offline_calendar_format() -> None:
     assert by_id["e3"]["status"] == "free"
     assert by_id["e4"]["recurring"] is True
     assert by_id["e4"]["attendees"] is True
+    assert by_id["e4"]["foreign"] is True
     assert by_id["e7"]["type"] == "reminder"
     assert by_id["t1"] == {
         "id": "t1",
@@ -158,6 +161,21 @@ def test_reminder_event_is_free_time() -> None:
     google(handler).create_event("abc12345", "Хлеб", NOW, NOW, "reminder")
     assert bodies[0]["transparency"] == "transparent"
     assert bodies[0]["extendedProperties"]["private"]["chronos_kind"] == "reminder"
+
+
+def test_move_and_delete_notify_all_guests() -> None:
+    requests = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={})
+
+    calendar = google(handler)
+    calendar.move_event("e4", NOW.replace(hour=12), NOW.replace(hour=13))
+    calendar.delete_event("e4")
+
+    assert [request.method for request in requests] == ["PATCH", "DELETE"]
+    assert all(request.url.params["sendUpdates"] == "all" for request in requests)
 
 
 def test_delete_of_already_deleted_event_is_not_an_error() -> None:
